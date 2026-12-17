@@ -1,8 +1,9 @@
 {
   "sleep": {
-    "phoneDown": "19:00",
-    "bed": "21:00",
-    "wake": "04:00"
+    "phoneDown": "20:00",
+    "bed": "22:00",
+    "wake": "06:00",
+    "note": "Starting point. Ease earlier over time."
   },
   "split": [
     {
@@ -47,7 +48,7 @@
       "items": [
         {
           "id": "wake",
-          "name": "Up at 4:00",
+          "name": "Up at 6:00",
           "why": "The quiet hours are when the best work gets done."
         },
         {
@@ -122,12 +123,12 @@
       "items": [
         {
           "id": "phone-down",
-          "name": "Phone down at 19:00",
-          "why": "Protects sleep and the 4:00 start."
+          "name": "Phone down at 20:00",
+          "why": "Protects sleep and the 6:00 start."
         },
         {
           "id": "bed",
-          "name": "In bed by 21:00",
+          "name": "In bed by 22:00",
           "why": "7 hours, every night. Waking at 4 only works if this does."
         }
       ]

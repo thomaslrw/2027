@@ -476,7 +476,7 @@ function renderToday() {
   const postedN = today3.filter((p) => postDone(p.id)).length;
 
   const now = new Date(), wake = new Date(now), bed = new Date(now);
-  wake.setHours(4, 0, 0, 0); bed.setHours(21, 0, 0, 0);
+  wake.setHours(Math.floor(SL().wake), Math.round(SL().wake % 1 * 60), 0, 0); bed.setHours(Math.floor(SL().bed), Math.round(SL().bed % 1 * 60), 0, 0);
   const dayPct = Math.max(0, Math.min(100, (now - wake) / (bed - wake) * 100));
   const hoursLeft = Math.max(0, (bed - now) / 36e5);
   const lines = (data.life.lines && data.life.lines.length) ? data.life.lines : data.spark.positions;
@@ -487,7 +487,7 @@ function renderToday() {
     : `<div class="glass card gate"><span class="mono">Real work first</span><p><b>${postedN}/3 posted.</b> No building, tweaking or planning until these are out.</p><a class="btn primary sm" href="#content">Open today's posts</a></div>`;
   const line = lines[Math.floor(Date.now() / 864e5) % lines.length];
   return block("", "", `<div class="glass card dayband">
-      ${ring(dayPct, "of the day", hoursLeft > 0 ? hoursLeft.toFixed(1) + "h to 21:00" : "Bed by 21:00")}
+      ${ring(dayPct, "of the day", hoursLeft > 0 ? hoursLeft.toFixed(1) + "h to " + SL().B : "Bed by " + SL().B)}
       ${ring(score, "done", `${allHabits().filter((h) => habitDone(k, h.id)).length}/${allHabits().length} habits`)}
       <blockquote class="dayline"><span class="mono">Today's line</span><p>${esc(line)}</p></blockquote>
     </div>
@@ -767,6 +767,8 @@ function projectTo(series, target) {
 // the insight engine: rule-based reads on your own data
 
 // ---------- automatic signals: no typing needed ----------
+const hm = (t) => { const [a, b] = String(t || "0:0").split(":").map(Number); return a + (b || 0) / 60; };
+const SL = () => { const x = data.life.sleep || {}; return { wake: hm(x.wake || "06:00"), bed: hm(x.bed || "22:00"), phone: hm(x.phoneDown || "20:00"), W: x.wake || "06:00", B: x.bed || "22:00", P: x.phoneDown || "20:00" }; };
 const hrs = (iso) => { const d = new Date(iso); return d.getHours() + d.getMinutes() / 60; };
 const hhmm = (h) => h == null || isNaN(h) ? "–" : `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60) % 60).padStart(2, "0")}`;
 function activityOn(k) {
@@ -875,13 +877,13 @@ function insights() {
   const withBed = pairs.filter((p) => p.bed).map((p) => p.next), noBed = pairs.filter((p) => !p.bed).map((p) => p.next);
   if (withBed.length >= 3 && noBed.length >= 3) {
     const d = avg(withBed) - avg(noBed);
-    out.push({ kind: d > 0 ? "double" : "hole", title: "Sleep and the next day", text: `After nights in bed by 21:00, your next-day score averages ${pct(avg(withBed))} vs ${pct(avg(noBed))} otherwise.${d > 5 ? " The early night is doing real work. Protect it." : ""}` });
+    out.push({ kind: d > 0 ? "double" : "hole", title: "Sleep and the next day", text: `After nights in bed by ${SL().B}, your next-day score averages ${pct(avg(withBed))} vs ${pct(avg(noBed))} otherwise.${d > 5 ? " The early night is doing real work. Protect it." : ""}` });
   } else if (past.length) need(Math.max(1, 6 - pairs.length), "Sleep and the next day");
 
   // early start → posting
   const wakeDays = past.filter((k) => habitDone(k, "wake")), lateDays = past.filter((k) => !habitDone(k, "wake"));
   if (wakeDays.length >= 3 && lateDays.length >= 3) {
-    out.push({ kind: "double", title: "The 4:00 start", text: `On 4:00 days you post ${avg(wakeDays.map((k) => postsDoneOn(k).length)).toFixed(1)} videos on average, vs ${avg(lateDays.map((k) => postsDoneOn(k).length)).toFixed(1)} on later starts.` });
+    out.push({ kind: "double", title: "The early start", text: `On ${SL().W} days you post ${avg(wakeDays.map((k) => postsDoneOn(k).length)).toFixed(1)} videos on average, vs ${avg(lateDays.map((k) => postsDoneOn(k).length)).toFixed(1)} on later starts.` });
   }
 
   // to-dos
@@ -923,11 +925,11 @@ function insights() {
   const recent = past.slice(-14).map((k) => ({ k, a: activityOn(k), w: tickTime(k, "wake") })).filter((x) => x.a);
   if (recent.length >= 5) {
     const starts = recent.map((x) => x.w ?? x.a.first), mean = avg(starts);
-    out.push(mean <= 4.75
-      ? { kind: "win", title: "Start time", text: `You're actually starting around ${hhmm(mean)}. The 04:00 plan is real.` }
-      : { kind: "hole", title: "Start time", text: `Your day really starts around ${hhmm(mean)}, not 04:00. That's ${((mean - 4) * 60).toFixed(0)} minutes of the quiet hours gone. Fix the night before, not the alarm.` });
-    const late = recent.filter((x) => x.a.last >= 19.5).length;
-    if (late >= 3) out.push({ kind: "hole", title: "Phone down", text: `You were on the dashboard after 19:30 on ${late} of the last ${recent.length} days. Phone down at 19:00 is slipping.` });
+    out.push(mean <= SL().wake + 0.75
+      ? { kind: "win", title: "Start time", text: `You're actually starting around ${hhmm(mean)}. The ${SL().W} plan is real.` }
+      : { kind: "hole", title: "Start time", text: `Your day really starts around ${hhmm(mean)}, not ${SL().W}. That's ${((mean - SL().wake) * 60).toFixed(0)} minutes of the quiet hours gone. Fix the night before, not the alarm.` });
+    const late = recent.filter((x) => x.a.last >= SL().phone + 0.5).length;
+    if (late >= 3) out.push({ kind: "hole", title: "Phone down", text: `You were on the dashboard after ${hhmm(SL().phone + 0.5)} on ${late} of the last ${recent.length} days. Phone down at ${SL().P} is slipping.` });
   } else if (days.length) need(5 - recent.length, "Start time and evenings");
   // automatic: when posts get done
   const ph = postHours();
@@ -951,14 +953,14 @@ function insights() {
     const bed = avg(ns.map(bedH).filter((x) => x != null)), wake = avg(ns.map((n) => clockH(n.end)).filter((x) => x != null));
     const short = ns.filter((n) => n.hours < need - 0.5).length;
     out.push(h >= need - 0.25 ? { kind: "win", title: "Sleep", text: `Averaging ${h.toFixed(1)}h over your last ${ns.length} nights, right on Garmin's ${need.toFixed(1)}h need.` }
-      : { kind: "hole", title: "Sleep debt", text: `Averaging ${h.toFixed(1)}h vs a ${need.toFixed(1)}h need (${short} of ${ns.length} nights short). Waking at 04:00 means asleep by ${hhmm((28 - need) % 24)}.` });
-    if (bed) out.push({ kind: Math.abs(bed - 21) <= 0.75 ? "win" : "hole", title: "Bedtime", text: `Your real bedtime averages ${hhmm(bed % 24)}${wake ? `, waking ${hhmm(wake)}` : ""}. The plan is 21:00 to 04:00.` });
+      : { kind: "hole", title: "Sleep debt", text: `Averaging ${h.toFixed(1)}h vs a ${need.toFixed(1)}h need (${short} of ${ns.length} nights short). Waking at ${SL().W} means asleep by ${hhmm((SL().wake + 24 - need) % 24)}.` });
+    if (bed) out.push({ kind: Math.abs(bed - SL().bed) <= 0.75 ? "win" : "hole", title: "Bedtime", text: `Your real bedtime averages ${hhmm(bed % 24)}${wake ? `, waking ${hhmm(wake)}` : ""}. The plan is ${SL().B} to ${SL().W}.` });
     const sd = Math.sqrt(avg(ns.map(bedH).filter((x) => x != null).map((x) => (x - bed) ** 2)));
-    if (sd > 1) out.push({ kind: "hole", title: "Bedtime swings", text: `Your bedtime moves by about ${sd.toFixed(1)}h night to night. A fixed 21:00 does more for your score than extra hours at random times.` });
+    if (sd > 1) out.push({ kind: "hole", title: "Bedtime swings", text: `Your bedtime moves by about ${sd.toFixed(1)}h night to night. A fixed ${SL().B} does more for your score than extra hours at random times.` });
     const sc = ns.filter((n) => n.score);
     if (sc.length >= 5) {
-      const early = sc.filter((n) => bedH(n) != null && bedH(n) <= 22.5), late = sc.filter((n) => bedH(n) != null && bedH(n) > 22.5);
-      if (early.length >= 2 && late.length >= 2) out.push({ kind: "double", title: "Early nights", text: `Nights in bed by 22:30 score ${Math.round(avg(early.map((n) => n.score)))} on average, later nights ${Math.round(avg(late.map((n) => n.score)))}.` });
+      const early = sc.filter((n) => bedH(n) != null && bedH(n) <= SL().bed + 1), late = sc.filter((n) => bedH(n) != null && bedH(n) > SL().bed + 1);
+      if (early.length >= 2 && late.length >= 2) out.push({ kind: "double", title: "Early nights", text: `Nights in bed by ${hhmm(SL().bed + 1)} score ${Math.round(avg(early.map((n) => n.score)))} on average, later nights ${Math.round(avg(late.map((n) => n.score)))}.` });
     }
     const tracked = ns.filter((n) => n.date >= TRACK_START);
     const good = tracked.filter((n) => n.hours >= 7).map((n) => postsDoneOn(n.date).length);
@@ -1096,8 +1098,8 @@ function dayBlock() {
   const end = pts((k) => tickTime(k, "bed") ?? activityOn(k)?.last);
   const ph = postHours(); const buckets = [[4, 8, "04–08"], [8, 12, "08–12"], [12, 16, "12–16"], [16, 20, "16–20"], [20, 24, "20–24"]];
   return block("Your day, automatically", "When you actually start and stop", `<div class="grid g2">
-      <div class="glass card"><span class="tag">Start of day</span>${timeChart(start, { target: 4, lo: 3, hi: 10 })}</div>
-      <div class="glass card"><span class="tag">End of day</span>${timeChart(end, { target: 19, lo: 17, hi: 24 })}</div>
+      <div class="glass card"><span class="tag">Start of day</span>${timeChart(start, { target: SL().wake, lo: SL().wake - 1, hi: SL().wake + 6 })}</div>
+      <div class="glass card"><span class="tag">End of day</span>${timeChart(end, { target: SL().phone, lo: SL().phone - 2, hi: 25 })}</div>
     </div>
     <div class="glass card" style="margin-top:14px"><span class="tag">When posts get done</span>${ph.length ? bars(buckets.map(([a, b, l]) => ({ label: l, v: ph.filter((h) => h >= a && h < b).length / ph.length * 100 }))) : `<p class="muted small">Fills in as you tick posts.</p>`}</div>`,
     "No typing needed: wake time comes from your Garmin, the rest from when you tick things.");
@@ -1112,12 +1114,12 @@ function sleepBlock() {
   return block("Sleep", "From your Garmin", `<div class="kpis">
       <div class="glass kpi"><p class="l" style="margin:0">Avg sleep</p><div class="v">${h.toFixed(1)}<span class="unit">h</span></div><p class="muted small" style="margin:6px 0 0">Last ${ns.length} nights</p></div>
       <div class="glass kpi"><p class="l" style="margin:0">Avg score</p><div class="v">${sc.length ? Math.round(avg(sc.map((n) => n.score))) : "–"}</div></div>
-      <div class="glass kpi"><p class="l" style="margin:0">Bed → wake</p><div class="v sm">${hhmm(bed % 24)} <span class="muted">→</span> ${hhmm(wake)}</div><p class="muted small" style="margin:6px 0 0">Plan 21:00 → 04:00</p></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Bed → wake</p><div class="v sm">${hhmm(bed % 24)} <span class="muted">→</span> ${hhmm(wake)}</div><p class="muted small" style="margin:6px 0 0">Plan ${SL().B} → ${SL().W}</p></div>
       <div class="glass kpi"><p class="l" style="margin:0">Latest night</p><div class="v sm">${last ? day(last.date + "T12:00:00") : "–"}</div><p class="muted small" style="margin:6px 0 0">${last ? `${last.hours}h · score ${last.score ?? "–"}` : ""}</p></div></div>
     <div class="grid g2" style="margin-top:14px">
       <div class="glass card"><span class="tag">Hours per night</span>${lineChart(ns.map((n) => ({ date: n.date, v: n.hours })))}</div>
       <div class="glass card"><span class="tag">Sleep score</span>${lineChart(sc.map((n) => ({ date: n.date, v: n.score })))}</div>
-      <div class="glass card"><span class="tag">Bedtime</span>${timeChart(ns.map((n) => ({ date: n.date, v: bedH(n) })).filter((p) => p.v != null), { target: 21, lo: 20, hi: 27 })}</div>
+      <div class="glass card"><span class="tag">Bedtime</span>${timeChart(ns.map((n) => ({ date: n.date, v: bedH(n) })).filter((p) => p.v != null), { target: SL().bed, lo: SL().bed - 1, hi: SL().bed + 6 })}</div>
       <div class="glass card"><span class="tag">Sleep stages</span>${bars([["Deep", "deep"], ["REM", "rem"], ["Light", "light"], ["Awake", "awake"]].map(([l, k]) => ({ label: l, v: stage(k) })))}</div>
     </div>
     ${hd.length ? `<div class="grid g3" style="margin-top:14px">
