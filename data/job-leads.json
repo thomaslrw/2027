@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-17",
  "filters": "Jobs, startup roles and internships open to non-students. No apprenticeships. Tech-side roles only (IT support, cyber, data, software, AI, digital, growth, tech sales, ops and founder's associate), no physical engineering. Entry requirements read and checked; roles asking for up to about a year that you can cover with founder or customer-facing work are marked stretch. London, Thames Valley or remote UK.",
  "leads": [
   {
@@ -64,6 +64,45 @@
    "url": "https://www.ycombinator.com/companies/corgi/jobs/sL7UGap-it-operations-associate",
    "why": "Runs accounts, laptops, access and security admin for an AI insurance startup, and automates the repetitive parts. They work in the office 7 days a week.",
    "checked": "1+ year in IT support is listed as preferred, not required; essentials are being organised, careful with access and clear with non-technical people.",
+   "chance": 3,
+   "fit": 5
+  },
+  {
+   "company": "Omnea",
+   "role": "AI Solutions Associate",
+   "kind": "Startup",
+   "location": "London, hybrid (Tue to Thu in office)",
+   "pay": "£35k to £55k plus equity",
+   "deadline": "",
+   "url": "https://jobs.ashbyhq.com/Omnea/d32cb49c-6dfe-4d61-992e-c6304a3e9750",
+   "why": "Learn to configure and deploy an AI procurement platform for big tech customers, with mentoring into implementation or sales engineering roles.",
+   "checked": "Wants up to 3 years' experience, tech-savviness and drive. No degree or minimum experience required; fresh starters welcome.",
+   "chance": 3,
+   "fit": 5
+  },
+  {
+   "company": "Ramp",
+   "role": "Customer Experience Associate (stretch)",
+   "kind": "Job",
+   "location": "London",
+   "pay": "£47k to £53k",
+   "deadline": "",
+   "url": "https://jobs.ashbyhq.com/ramp/0d731586-3626-48fb-9dc5-3061ae5fd240",
+   "why": "Technical support for a fast-growing fintech where you are expected to build AI tools and automations, not just answer tickets.",
+   "checked": "Hard requirement is real, demonstrable use of AI tools. Also asks for phone confidence and a record of hitting service metrics (stretch: customer-facing jobs cover part). No degree or years listed.",
+   "chance": 3,
+   "fit": 5
+  },
+  {
+   "company": "LangChain",
+   "role": "Sales Development Representative (stretch)",
+   "kind": "Startup",
+   "location": "London, on-site",
+   "pay": "£110k OTE plus equity",
+   "deadline": "",
+   "url": "https://jobs.ashbyhq.com/langchain/8807d9b6-64ef-4254-b2e0-ec712fd9ff77",
+   "why": "Front-line sales at one of the best-known AI agent frameworks, a product you can talk about from building with AI yourself.",
+   "checked": "Asks for 1 to 2 years in sales or SDR, or strong curiosity and drive if early in career. No degree listed.",
    "chance": 3,
    "fit": 5
   },
@@ -159,17 +198,30 @@
    "fit": 4
   },
   {
-   "company": "Flatpay",
-   "role": "Merchant Operations Agent",
-   "kind": "Startup",
-   "location": "London, White City, 5 days a week",
-   "pay": "£30,000",
+   "company": "Vercel",
+   "role": "Business Development Representative, UK&I (stretch)",
+   "kind": "Job",
+   "location": "London, hybrid (3 days)",
+   "pay": "",
    "deadline": "",
-   "url": "https://jobs.flatpay.co.uk/jobs/8782428-merchant-operations-agent",
-   "why": "Desk-based ops role at a fast-growing payments fintech: checking 20 to 50 new merchant sign-ups a day against contracts and Companies House and flagging problems.",
-   "checked": "Only asks for fluent English, right to work in the UK and 5 days in the office. No experience or degree listed.",
-   "chance": 4,
-   "fit": 3
+   "url": "https://job-boards.greenhouse.io/vercel/jobs/5557835004",
+   "why": "Outbound prospecting for the platform behind Next.js. Your own product launches and web design work give you real things to say to technical buyers.",
+   "checked": "Needs 6+ months as an outbound BDR or in a sales-adjacent role, plus prospecting and cold outreach (stretch: covered by outreach for your own products). No degree listed.",
+   "chance": 3,
+   "fit": 4
+  },
+  {
+   "company": "Outset (YC)",
+   "role": "Sales Development Representative (stretch)",
+   "kind": "Startup",
+   "location": "Remote UK to start, then London hybrid",
+   "pay": "",
+   "deadline": "",
+   "url": "https://www.ycombinator.com/companies/outset/jobs/vUCUHYh-sales-development-representative-london",
+   "why": "SDR for an AI-moderated interview platform used by Google and Microsoft, starting remote so no daily commute at first.",
+   "checked": "Open to any experience level. Asks for communication, organisation and familiarity with CRM or outreach tools (stretch). SDR experience is only a bonus.",
+   "chance": 3,
+   "fit": 4
   },
   {
    "company": "Xero",
@@ -211,19 +263,6 @@
    "fit": 3
   },
   {
-   "company": "AlphaSense",
-   "role": "Sales Development Representative",
-   "kind": "Startup",
-   "location": "London, hybrid",
-   "pay": "",
-   "deadline": "",
-   "url": "https://job-boards.greenhouse.io/alphasense/jobs/8961992002",
-   "why": "AI market-intelligence platform with full training. A common way in for career changers.",
-   "checked": "Open to people with sales experience or moving from another career or industry. No degree or years required.",
-   "chance": 3,
-   "fit": 3
-  },
-  {
    "company": "Model ML (YC)",
    "role": "Operations",
    "kind": "Startup",
@@ -246,32 +285,6 @@
    "url": "https://corporate.trustpilot.com/careers/job/8401941?gh_jid=8401941",
    "why": "Big-name tech company hiring several BDRs, with in-house training and career mapping.",
    "checked": "No degree or years asked for. B2B sales experience is only listed as an advantage.",
-   "chance": 3,
-   "fit": 3
-  },
-  {
-   "company": "Teya",
-   "role": "Inside Sales Executive",
-   "kind": "Job",
-   "location": "London, 5 days a week",
-   "pay": "£40,000 base, £60,000 to £65,000 OTE",
-   "deadline": "",
-   "url": "https://jobs.ashbyhq.com/teya/ffc6d1d9-810d-43d4-b9f2-c2df422c7423",
-   "why": "Warm-lead phone sales to business owners, with uncapped commission. They say some of their best sellers came from car showrooms.",
-   "checked": "Ideally around two years in target-driven, customer-facing sales, but phone sales isn't essential. Your supercar showroom work is the angle. No degree.",
-   "chance": 3,
-   "fit": 3
-  },
-  {
-   "company": "Palantir",
-   "role": "Talent Coordinator",
-   "kind": "Job",
-   "location": "London, 2 to 3 days in office",
-   "pay": "",
-   "deadline": "",
-   "url": "https://jobs.lever.co/palantir/a114f925-b5cb-4076-bf68-c77310754aec",
-   "why": "Scheduling interviews and hosting candidates at one of the best-known data and AI software companies. A foot in the door with real progression.",
-   "checked": "Asks for at least a year in an admin, operations, support or similar role. Your four years of customer service and self-employed admin cover it. No degree listed.",
    "chance": 3,
    "fit": 3
   },
@@ -302,30 +315,17 @@
    "fit": 3
   },
   {
-   "company": "Vertice",
-   "role": "Business Development Representative (stretch)",
-   "kind": "Startup",
-   "location": "London",
+   "company": "AlphaSense",
+   "role": "Sales Development Representative",
+   "kind": "Job",
+   "location": "London, hybrid",
    "pay": "",
    "deadline": "",
-   "url": "https://jobs.ashbyhq.com/vertice/d3edb518-ff1b-4003-a656-e68bc6e2871b",
-   "why": "SDR at a SaaS-buying platform with a fast track to closing roles. Start-up experience counts as the fast-paced background they ask for.",
-   "checked": "Asks for 6 months in a fast-paced environment such as sales or start-ups and a record of hitting goals; SaaS interest is a plus, not required.",
+   "url": "https://job-boards.greenhouse.io/alphasense/jobs/8986896002",
+   "why": "Entry SDR role at an AI market-research platform, with training for people coming from other careers.",
+   "checked": "No experience required: open to people with sales experience or moving from another career. Asks for strong communication and organisation.",
    "chance": 3,
    "fit": 3
-  },
-  {
-   "company": "Teya",
-   "role": "Office Assistant",
-   "kind": "Job",
-   "location": "London, on site",
-   "pay": "",
-   "deadline": "",
-   "url": "https://jobs.ashbyhq.com/teya/944abc0d-b7bc-4595-b4ea-76e3ee8e1a1c",
-   "why": "Front-of-house and meeting support at a fast-growing fintech, with a set path into executive assistant work by shadowing the EA team.",
-   "checked": "No degree or set experience. Hospitality or customer service experience is only 'desirable', plus Google Workspace or Microsoft Office. Your customer-facing jobs cover it.",
-   "chance": 4,
-   "fit": 2
   }
  ],
  "coming": [],
