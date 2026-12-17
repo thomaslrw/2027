@@ -30,9 +30,20 @@ a:hover { color: #fff; }
 .hl { color: var(--orange-2); }
 
 /* ---------- background: out-of-focus lights, drifting at different depths ---------- */
-.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  background: radial-gradient(120% 80% at 50% -10%, #141210 0%, #050505 55%); }
-.blob { position: absolute; display: block; border-radius: 50%; filter: blur(70px); will-change: transform; }
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #050505; }
+.blob { position: absolute; display: block; border-radius: 50%; filter: blur(70px); will-change: transform; opacity: .55; mix-blend-mode: screen; }
+/* today's city: dark, warm, grainy, fading into the page at every edge */
+.scene { position: absolute; inset: -6% 0; will-change: transform; opacity: 0; transition: opacity 1.6s ease; }
+.scene.ready { opacity: 1; }
+.scene img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
+  filter: brightness(.33) contrast(1.1) saturate(.7) sepia(.22); }
+.scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,120,40,.08), rgba(5,5,5,0) 40%); mix-blend-mode: soft-light; }
+.scene-fade { position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 95% 80% at 50% 38%, transparent 30%, rgba(5,5,5,.55) 62%, #050505 92%),
+    radial-gradient(ellipse 60% 45% at 15% 25%, rgba(5,5,5,.45), transparent 70%),
+    linear-gradient(180deg, rgba(5,5,5,.35) 0%, transparent 18%, transparent 55%, rgba(5,5,5,.85) 85%, #050505 100%); }
+@media (max-width: 760px) { .scene img { object-position: 60% 40%; filter: brightness(.28) contrast(1.1) saturate(.7) sepia(.22); } }
 .b1 { width: 560px; height: 420px; left: -160px; top: -80px; background: radial-gradient(closest-side, rgba(214, 132, 52, 0.75), rgba(150, 80, 20, 0.25) 60%, transparent); }
 .b2 { width: 360px; height: 520px; left: -120px; top: 34vh; background: radial-gradient(closest-side, rgba(200, 196, 190, 0.32), transparent); }
 .b3 { width: 700px; height: 520px; right: -260px; top: -160px; background: radial-gradient(closest-side, rgba(60, 64, 80, 0.55), transparent); }
@@ -41,7 +52,7 @@ a:hover { color: #fff; }
 .b6 { width: 480px; height: 600px; right: 6%; top: 150vh; background: radial-gradient(closest-side, rgba(210, 205, 198, 0.22), transparent); }
 .b7 { width: 600px; height: 420px; left: -200px; top: 190vh; background: radial-gradient(closest-side, rgba(255, 120, 30, 0.45), transparent); }
 .noise {
-  position: absolute; inset: -50%; opacity: 0.09; mix-blend-mode: overlay;
+  position: absolute; inset: -50%; opacity: 0.16; mix-blend-mode: overlay; animation: grain 1.2s steps(6) infinite;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -291,7 +302,14 @@ dialog h3 { margin: 0 0 6px; }
   .sync .pill { display: none; }
 }
 @media (max-width: 640px) {
-  .g2, .g3, .g4, .posts, .kpis, .swatches { grid-template-columns: 1fr; }
+  .g2, .g3, .g4, .posts, .swatches { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 16px; }
+  .kpi .v { font-size: 30px; margin-top: 10px; }
+  .kpi .v.sm { font-size: 18px; }
+  .tabs { -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); padding-right: 30px; }
+  .block { margin-top: 44px; }
+  .hero h1 { font-size: 36px; }
   .dock { border-radius: 22px; flex-wrap: wrap; }
   .tabs { order: 3; flex-basis: 100%; }
   .channel { flex-wrap: wrap; } .channel .nums { margin-left: 0; width: 100%; justify-content: space-between; }
@@ -324,7 +342,7 @@ dialog h3 { margin: 0 0 6px; }
 .threeposts p { margin: 0; color: #d9d4cd; }
 .num-s { font: 500 12px var(--mono); color: var(--orange-2); }
 .hgrid-wrap { overflow-x: auto; padding: 18px; }
-.hgrid { border-collapse: separate; border-spacing: 4px; font-size: 13px; min-width: 760px; }
+.hgrid { border-collapse: separate; border-spacing: 4px; font-size: 13px; width: 100%; }
 .hgrid th { font: 500 10px var(--mono); color: var(--muted); text-align: center; }
 .hgrid th small { font-size: 10px; color: var(--dim); }
 .hgrid th.now { color: var(--orange-2); }
@@ -346,3 +364,21 @@ dialog h3 { margin: 0 0 6px; }
 .vision-text { min-height: 320px; font-size: 16px; line-height: 1.7; }
 
 .dock { background: radial-gradient(120% 100% at 50% -40%, rgba(255,255,255,.10), transparent 60%), linear-gradient(160deg, rgba(30, 28, 26, 0.62), rgba(12, 12, 12, 0.5)); }
+
+@keyframes grain { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); } 60% { transform: translate(-2%,-1%); } 80% { transform: translate(3%,1%); } }
+@media (prefers-reduced-motion: reduce) { .noise { animation: none; } }
+.foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+#scene-cap { color: var(--muted); }
+
+.lede, .kicker, .block-head .sub, .muted, .small { text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+:focus-visible { outline: 2px solid var(--orange-2); outline-offset: 3px; border-radius: 10px; }
+/* room for the iPhone notch and home bar when installed as an app */
+.dock { top: max(14px, env(safe-area-inset-top)); }
+.foot { padding-bottom: max(50px, env(safe-area-inset-bottom)); }
+@media (max-width: 640px) {
+  .hgrid-wrap { padding: 12px; }
+  .hgrid { border-spacing: 3px; }
+  .hgrid .hn { white-space: normal; font-size: 12px; line-height: 1.25; padding-right: 4px; }
+  .hgrid td i { width: 12px; height: 12px; border-radius: 4px; }
+  .hgrid .sn { padding-left: 2px; font-size: 11px; }
+}

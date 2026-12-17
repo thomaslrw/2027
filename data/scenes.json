@@ -1,0 +1,77 @@
+{
+  "note": "Background scenes, one per day. Photos from Unsplash (free to use).",
+  "scenes": [
+    {
+      "id": "hk-mongkok",
+      "caption": "Hong Kong · Mong Kok"
+    },
+    {
+      "id": "hk-aerial",
+      "caption": "Hong Kong · Victoria Harbour"
+    },
+    {
+      "id": "hk-neon",
+      "caption": "Hong Kong · Kowloon"
+    },
+    {
+      "id": "hk-peak",
+      "caption": "Hong Kong · from the Peak"
+    },
+    {
+      "id": "kl-petronas",
+      "caption": "Kuala Lumpur · Petronas Towers"
+    },
+    {
+      "id": "kl-hotelroom",
+      "caption": "Kuala Lumpur · a room with the view"
+    },
+    {
+      "id": "kl-towers",
+      "caption": "Kuala Lumpur · KLCC"
+    },
+    {
+      "id": "sg-marina",
+      "caption": "Singapore · Marina Bay"
+    },
+    {
+      "id": "sg-highrise",
+      "caption": "Singapore · Marina Bay Sands"
+    },
+    {
+      "id": "int-living",
+      "caption": "A city apartment"
+    },
+    {
+      "id": "int-window",
+      "caption": "Late nights, good views"
+    },
+    {
+      "id": "int-table",
+      "caption": "A table above the city"
+    },
+    {
+      "id": "vn-street",
+      "caption": "Ho Chi Minh City · after dark"
+    },
+    {
+      "id": "vn-rooftop",
+      "caption": "Ho Chi Minh City · from the top"
+    },
+    {
+      "id": "vn-aerial",
+      "caption": "Ho Chi Minh City · Saigon River"
+    },
+    {
+      "id": "tk-wet",
+      "caption": "Tokyo · after rain"
+    },
+    {
+      "id": "tk-traffic",
+      "caption": "Tokyo · Shinjuku"
+    },
+    {
+      "id": "sg-night",
+      "caption": "Singapore · the river at night"
+    }
+  ]
+}

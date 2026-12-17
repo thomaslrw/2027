@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const FILES = ["scenes", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
 const MAIN = ["today", "content", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
@@ -426,10 +426,11 @@ function bindToday() {
 
 // ---------- Habits ----------
 function renderHabits() {
-  const days = Array.from({ length: 21 }, (_, i) => addDays(new Date(), i - 20));
+  const span = innerWidth < 700 ? 7 : 21;
+  const days = Array.from({ length: span }, (_, i) => addDays(new Date(), i - span + 1));
   const rate = (id) => Math.round((days.filter((d) => habitDone(dkey(d), id)).length / days.length) * 100);
-  return block("Last 21 days", "Every habit, every day", `<div class="glass card hgrid-wrap"><table class="hgrid">
-      <thead><tr><th></th>${days.map((d) => `<th class="${dkey(d) === dkey() ? "now" : ""}">${"SMTWTFS"[d.getDay()]}<br><small>${d.getDate()}</small></th>`).join("")}<th>Streak</th><th>21d</th></tr></thead>
+  return block(`Last ${span} days`, "Every habit, every day", `<div class="glass card hgrid-wrap"><table class="hgrid">
+      <thead><tr><th></th>${days.map((d) => `<th class="${dkey(d) === dkey() ? "now" : ""}">${"SMTWTFS"[d.getDay()]}<br><small>${d.getDate()}</small></th>`).join("")}<th>Streak</th><th>${span}d</th></tr></thead>
       <tbody>${data.life.habits.map((g) => `<tr class="grp"><td colspan="${days.length + 3}">${esc(g.group)}</td></tr>${g.items.map((h) => `<tr><td class="hn">${esc(h.name)}</td>${days.map((d) => `<td><i class="${habitDone(dkey(d), h.id) ? "on" : ""}"></i></td>`).join("")}<td class="sn">${streak(h.id)}</td><td class="sn">${rate(h.id)}%</td></tr>`).join("")}`).join("")}</tbody></table></div>
       <p class="muted small" style="margin-top:12px">Tick habits on the Today page. This grid fills itself in.</p>`) +
     block("Why each one", "The reasoning", `<div class="grid g2">${data.life.habits.map((g) => card(g.group, "", `<ul class="list">${g.items.map((h) => `<li><b>${esc(h.name)}.</b> <span class="muted">${esc(h.why)}</span></li>`).join("")}</ul>`)).join("")}</div>`);
@@ -572,11 +573,25 @@ function initLight() {
 }
 
 // background lights drift at different speeds as you scroll, and lean slightly towards the pointer
+// one city a day, picked by date so it changes at midnight
+function initScene() {
+  const list = data.scenes.scenes;
+  const n = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+  const sc = list[n % list.length];
+  const img = $("#scene-img");
+  img.srcset = `img/scenes/${sc.id}-900.jpg 900w, img/scenes/${sc.id}-1920.jpg 1920w`;
+  img.sizes = "100vw";
+  img.src = `img/scenes/${sc.id}-1920.jpg`;
+  img.onload = () => $("#scene").classList.add("ready");
+  $("#scene-cap").textContent = sc.caption;
+}
+
 function initParallax() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const blobs = [...document.querySelectorAll(".blob")];
+  const scene = $("#scene");
   let px = 0, py = 0, raf = 0;
-  const draw = () => { raf = 0; const y = scrollY; blobs.forEach((b) => { const d = +b.dataset.depth; b.style.transform = `translate3d(${px * d * 60}px, ${-y * d + py * d * 40}px, 0)`; }); };
+  const draw = () => { raf = 0; const y = scrollY; scene.style.transform = `translate3d(${-px * 14}px, ${-Math.min(y * 0.06, 120) - py * 10}px, 0)`; blobs.forEach((b) => { const d = +b.dataset.depth; b.style.transform = `translate3d(${px * d * 60}px, ${-y * d + py * d * 40}px, 0)`; }); };
   const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener("scroll", ask, { passive: true });
   addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; ask(); }, { passive: true });
@@ -618,6 +633,7 @@ function initMenu() {
   }
   initMenu();
   initLight();
+  initScene();
   initParallax();
   window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
   render();
