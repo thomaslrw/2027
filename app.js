@@ -1232,6 +1232,70 @@ function initParallax() {
   draw();
 }
 
+
+// ---------- Search: jump to any section on any page ----------
+let searchIndex = [];
+function buildSearch() {
+  const label = (v) => { const a = document.querySelector(`[data-view="${v}"]`); return (a?.querySelector("span")?.textContent || a?.textContent || v).trim(); };
+  const tmp = document.createElement("div"); const out = [];
+  VIEWS.filter((v) => v !== "news").forEach((v) => {
+    let html = ""; try { html = RENDER[v](); } catch { return; }
+    tmp.innerHTML = html.replace(/></g, "> <");
+    const [hk, ht, hs] = HERO[v] || [];
+    const sub = document.querySelector(`[data-view="${v}"] small`)?.textContent || "";
+    out.push({ v, n: -1, page: label(v), title: label(v), kicker: "Page", text: [hk, String(ht || "").replace(/<[^>]+>/g, ""), hs, sub].join(" ") });
+    [...tmp.querySelectorAll("section.block")].forEach((sec, n) => {
+      const h = sec.querySelector(".block-head h2")?.textContent || "", k = sec.querySelector(".block-head .kicker")?.textContent || "";
+      const text = sec.textContent.replace(/\s+/g, " ").trim();
+      if (h || k) out.push({ v, n, page: label(v), title: h || k, kicker: k, text });
+    });
+  });
+  searchIndex = out;
+}
+function searchFor(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const terms = q.split(/\s+/);
+  return searchIndex.map((e) => {
+    const t = e.title.toLowerCase(), k = e.kicker.toLowerCase(), p = e.page.toLowerCase(), x = e.text.toLowerCase();
+    let s = 0;
+    for (const w of terms) { if (t.includes(w)) s += t.startsWith(w) ? 12 : 8; else if (k.includes(w) || p.includes(w)) s += 5; else if (x.includes(w)) s += 2; else return null; }
+    if (e.n === -1) s += 1;
+    const i = x.indexOf(terms[0]);
+    const snip = i >= 0 ? (i > 40 ? "…" : "") + e.text.slice(Math.max(0, i - 40), i + 80) + "…" : "";
+    return { ...e, s, snip };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 8);
+}
+function goTo(v, n) {
+  const scroll = () => { if (n < 0) { scrollTo({ top: 0, behavior: "smooth" }); return; } const sec = $$("#main section.block")[n]; if (sec) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.add("flash"); setTimeout(() => sec.classList.remove("flash"), 1600); } };
+  if (location.hash.slice(1) === v) scroll(); else { location.hash = v; setTimeout(scroll, 150); }
+}
+function initSearch() {
+  const q = $("#search-q"), res = $("#search-res"); if (!q) return;
+  let hits = [], sel = 0;
+  const hl = (t, w) => { const e = esc(t); return w ? e.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>") : e; };
+  const show = () => {
+    hits = searchFor(q.value); sel = 0;
+    if (!q.value.trim()) { res.hidden = true; return; }
+    const w = q.value.trim().split(/\s+/)[0];
+    res.innerHTML = hits.length ? hits.map((h, i) => `<button class="sr ${i === sel ? "on" : ""}" data-i="${i}"><span class="mono">${esc(h.page)}${h.kicker && h.kicker !== "Page" ? " · " + esc(h.kicker) : ""}</span><b>${hl(h.title, w)}</b>${h.snip ? `<small>${hl(h.snip, w)}</small>` : ""}</button>`).join("") : `<p class="muted small" style="margin:8px 10px">Nothing found for “${esc(q.value)}”.</p>`;
+    res.hidden = false;
+    res.querySelectorAll(".sr").forEach((b) => b.addEventListener("mousedown", (e) => { e.preventDefault(); pick(+b.dataset.i); }));
+  };
+  const pick = (i) => { const h = hits[i]; if (!h) return; res.hidden = true; q.value = ""; q.blur(); goTo(h.v, h.n); };
+  q.addEventListener("focus", () => { buildSearch(); show(); });
+  q.addEventListener("input", show);
+  q.addEventListener("blur", () => setTimeout(() => { res.hidden = true; }, 120));
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % Math.max(1, hits.length); res.querySelectorAll(".sr").forEach((b, i) => b.classList.toggle("on", i === sel)); }
+    else if (e.key === "Enter") { e.preventDefault(); pick(sel); }
+    else if (e.key === "Escape") { q.value = ""; res.hidden = true; q.blur(); }
+  });
+  addEventListener("keydown", (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) { e.preventDefault(); q.focus(); q.select(); }
+  });
+}
+
 function initMenu() {
   const closeAll = () => $$(".more").forEach((m) => { m.querySelector(".menu").hidden = true; m.querySelector(".more-btn").setAttribute("aria-expanded", "false"); });
   $$(".more").forEach((m) => {
@@ -1266,6 +1330,7 @@ function initMenu() {
     return;
   }
   initMenu();
+  initSearch();
   initParallax();
   window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
   render();

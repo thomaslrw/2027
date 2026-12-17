@@ -554,3 +554,18 @@ html, body { overflow-x: clip; }
 .jtext { min-height: 160px; width: 100%; resize: vertical; }
 .jphoto { margin-top: 14px; } .jphoto img { display: block; max-width: 100%; max-height: 520px; border-radius: 14px; margin-bottom: 8px; }
 .lastnight { margin: 12px 2px 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(21,18,15,.55); }
+
+/* ---------- Search ---------- */
+.search { position: relative; }
+#search-q { width: 170px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(21,18,15,.1); background: rgba(255,255,255,.6); font: 500 13px "Geist", sans-serif; color: var(--ink); outline: none; transition: width .2s, border-color .2s, box-shadow .2s; }
+#search-q::placeholder { color: rgba(21,18,15,.4); }
+#search-q:focus { width: 240px; border-color: rgba(242,106,27,.5); box-shadow: 0 0 0 4px rgba(242,106,27,.1); background: #fff; }
+.search-res { position: absolute; right: 0; top: calc(100% + 10px); width: 380px; max-height: 70vh; overflow: auto; padding: 6px; border-radius: 18px; z-index: 60; background: rgba(255,255,255,.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(21,18,15,.12); }
+.sr { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 12px; cursor: pointer; font: inherit; color: var(--ink); }
+.sr.on, .sr:hover { background: rgba(242,106,27,.08); }
+.sr .mono { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--orange-2); margin-bottom: 3px; }
+.sr b { display: block; font-size: 14px; font-weight: 600; } .sr small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.sr mark { background: rgba(242,106,27,.18); color: inherit; border-radius: 3px; padding: 0 1px; }
+section.block.flash { animation: flash 1.6s ease; }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 6px rgba(242,106,27,.18); border-radius: 22px; } 100% { box-shadow: 0 0 0 0 rgba(242,106,27,0); } }
+@media (max-width: 900px) { #search-q { width: 110px; } #search-q:focus { width: 160px; } .search-res { width: min(340px, 92vw); position: fixed; right: 4vw; top: 74px; } }
