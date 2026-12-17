@@ -600,10 +600,66 @@ function bindReview() {
 }
 
 // ---------- Vision ----------
+function engine() {
+  const fed = Object.values(items).filter((i) => i && i.kind === "pdone").length;
+  const start = new Date("2026-12-18T00:00:00");
+  const dayN = Math.max(0, Math.floor((Date.now() - start) / 864e5) + 1);
+  const t = Math.min(1, dayN / 365);
+  // compounding curve: flat for a long time, then it turns
+  const W = 860, H = 90, x0 = 20;
+  const f = (u) => (Math.exp(6 * u) - 1) / (Math.exp(6) - 1);
+  let d = "";
+  for (let i = 0; i <= 60; i++) { const u = i / 60; d += (i ? "L" : "M") + (x0 + u * (W - x0 * 2)).toFixed(1) + " " + (H - 8 - f(u) * (H - 20)).toFixed(1); }
+  const mx = x0 + t * (W - x0 * 2), my = H - 8 - f(t) * (H - 20);
+  const fill = Math.min(0.92, 0.08 + Math.log10(1 + fed) / 3.2); // chamber charge
+  const cubes = Array.from({ length: 7 }, (_, i) => `<rect class="eng-in" x="-14" y="-7" width="14" height="14" rx="3" style="animation-delay:${(i * 0.857).toFixed(2)}s"/>`).join("");
+  const rings = [0, 1, 2].map((i) => `<circle class="eng-ring" cx="450" cy="120" r="${46 + i * 14}" style="animation-duration:${18 + i * 9}s;animation-direction:${i % 2 ? "reverse" : "normal"}"/>`).join("");
+  return `<div class="glass card engine">
+    <svg viewBox="0 0 900 250" class="eng-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="eng-feed" x1="0" x2="1"><stop offset="0" stop-color="#f26a1b" stop-opacity="0"/><stop offset="1" stop-color="#f26a1b" stop-opacity=".55"/></linearGradient>
+        <radialGradient id="eng-core"><stop offset="0" stop-color="#f26a1b" stop-opacity=".9"/><stop offset="1" stop-color="#f26a1b" stop-opacity="0"/></radialGradient>
+        <radialGradient id="eng-out"><stop offset="0" stop-color="#f26a1b" stop-opacity=".35"/><stop offset=".6" stop-color="#f26a1b" stop-opacity=".08"/><stop offset="1" stop-color="#f26a1b" stop-opacity="0"/></radialGradient>
+        <clipPath id="eng-clip"><rect x="390" y="60" width="120" height="120" rx="22"/></clipPath>
+      </defs>
+      <text x="40" y="54" class="eng-lab">INPUT · 3 / DAY</text>
+      <line x1="40" y1="120" x2="388" y2="120" class="eng-rail"/>
+      <line x1="40" y1="120" x2="388" y2="120" class="eng-feedline"/>
+      <g class="eng-belt">${cubes}</g>
+      <rect x="390" y="60" width="120" height="120" rx="22" class="eng-box"/>
+      <g clip-path="url(#eng-clip)">
+        <rect x="390" y="${(180 - 120 * fill).toFixed(1)}" width="120" height="${(120 * fill).toFixed(1)}" class="eng-charge"/>
+        <circle cx="450" cy="120" r="34" fill="url(#eng-core)" class="eng-pulse"/>
+      </g>
+      ${rings}
+      <text x="450" y="206" class="eng-lab mid">TIME · COMPOUNDING</text>
+      <line x1="512" y1="120" x2="700" y2="120" class="eng-rail dash"/>
+      <circle cx="780" cy="120" r="${(70 + 40 * t).toFixed(0)}" fill="url(#eng-out)" class="eng-bloom"/>
+      <circle cx="780" cy="120" r="54" class="eng-outring"/>
+      <text x="780" y="116" class="eng-lab mid big">OUTPUT</text>
+      <text x="780" y="134" class="eng-lab mid">loading…</text>
+      <text x="860" y="54" class="eng-lab end">ARRIVES LATE · ARRIVES BIG</text>
+    </svg>
+    <svg viewBox="0 0 ${W} ${H}" class="eng-curve" aria-hidden="true">
+      <path d="${d}" class="eng-path"/>
+      <line x1="${mx.toFixed(1)}" y1="6" x2="${mx.toFixed(1)}" y2="${H - 4}" class="eng-now"/>
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" class="eng-dot"/>
+      <text x="${Math.min(mx + 10, W - 120).toFixed(1)}" y="18" class="eng-lab">YOU ARE HERE · DAY ${dayN}</text>
+      <text x="${W - x0}" y="${H - 14}" class="eng-lab end">DAY 365</text>
+    </svg>
+    <div class="eng-stats mono">
+      <div><span class="eng-k">Inputs fed in</span><b data-count="${fed}">${fed}</b></div>
+      <div><span class="eng-k">Day</span><b data-count="${dayN}">${dayN}</b></div>
+      <div><span class="eng-k">Chamber</span><b>${Math.round(fill * 100)}%</b></div>
+    </div>
+    <p class="eng-quote">What if it does work out?<br><span>Focus on the input. The output will come to fruition. Time just has to catch up.</span></p>
+  </div>`;
+}
+
 function renderVision() {
   const v = items["vision-draft"] || {};
   const sections = data.life.vision || [];
-  return (sections.length ? sections.map((x) => block(x.kicker, x.title, `<p class="big">${esc(x.text)}</p>`)).join("") :
+  return block("The engine", "Input in. Time does the rest.", engine()) + (sections.length ? sections.map((x) => block(x.kicker, x.title, `<p class="big">${esc(x.text)}</p>`)).join("") :
     block("Coming soon", "Your vision, in your words", `<div class="glass empty-state"><p class="muted" style="margin:0">Write it below first: why you're doing this, who you're becoming, what life looks like when it works, and what to remember when doubt hits. Then Claude shapes it into this page.</p></div>`)) +
     block("Your draft", "Write it raw", `<div class="glass card"><textarea class="input vision-text" id="vision-text" placeholder="Why am I doing this? What does it look like when it works? What do I need to hear when I want to quit?">${esc(v.text || "")}</textarea>
       <div class="row"><button class="btn primary" id="vision-save">Save</button><span class="small muted" id="vision-msg">${v.updated ? "Saved " + esc(day(v.updated)) : ""}</span></div></div>`);
