@@ -571,6 +571,18 @@ function initLight() {
   }, { passive: true });
 }
 
+// background lights drift at different speeds as you scroll, and lean slightly towards the pointer
+function initParallax() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const blobs = [...document.querySelectorAll(".blob")];
+  let px = 0, py = 0, raf = 0;
+  const draw = () => { raf = 0; const y = scrollY; blobs.forEach((b) => { const d = +b.dataset.depth; b.style.transform = `translate3d(${px * d * 60}px, ${-y * d + py * d * 40}px, 0)`; }); };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; ask(); }, { passive: true });
+  draw();
+}
+
 function initMenu() {
   const closeAll = () => $$(".more").forEach((m) => { m.querySelector(".menu").hidden = true; m.querySelector(".more-btn").setAttribute("aria-expanded", "false"); });
   $$(".more").forEach((m) => {
@@ -606,6 +618,7 @@ function initMenu() {
   }
   initMenu();
   initLight();
+  initParallax();
   window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
   render();
   initSync();
