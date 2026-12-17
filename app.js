@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["posts", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const FILES = ["posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
 const MAIN = ["today", "content", "spark", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
@@ -112,9 +112,12 @@ const chips = (arr, cls = "") => `<div class="chips">${arr.map((i) => `<span cla
 const card = (tag, title, body, cls = "") => `<div class="glass card ${cls}">${tag ? `<span class="tag">${esc(tag)}</span>` : ""}${title ? `<h3>${esc(title)}</h3>` : ""}${body}</div>`;
 
 // ---------- Content: a queue of planned posts, three a day, rolling forward ----------
-const postList = () => data.posts.posts;
+// earlier months' posts come first, so anything never ticked is next in line
+const postList = () => [...(data["posts-archive"].posts || []), ...data.posts.posts];
+const notStarted = () => dkey() < data.posts.start;
 const postDone = (id) => items["pdone-" + id];
 function todaysPosts() {
+  if (notStarted()) return [];
   const k = dkey();
   const doneToday = postList().filter((p) => postDone(p.id)?.date === k);
   const undone = postList().filter((p) => !postDone(p.id));
@@ -154,13 +157,15 @@ function renderContent() {
   const doneCount = all.filter((p) => postDone(p.id)).length;
   const idx = (p) => all.indexOf(p) + 1;
   const offset = today.length;
-  const when = (i) => { const d = addDays(new Date(), Math.floor((i + offset) / 3)); return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
+  const base = notStarted() ? new Date(data.posts.start + "T12:00:00") : new Date();
+  const when = (i) => { const d = addDays(base, Math.floor((i + offset) / 3)); return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
   const s = data.posts;
   const pillars = data.content.pillars.map((p) => p.name);
   const mine = byKind("idea");
 
-  return block("Today · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), today.length ? "Today's three" : "All posted", today.length
+  return block("Today · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), notStarted() ? "Starts " + day(data.posts.start + "T12:00:00") : today.length ? "Today's three" : "All posted", today.length
       ? `<div class="today-posts">${today.map((p) => postCard(p, idx(p), true)).join("")}</div>`
+      : notStarted() ? `<div class="glass empty-state"><h3>Nothing to film today</h3><p class="muted" style="margin:0">The first three are at the top of the queue below. Have a read tonight.</p></div>`
       : `<div class="glass empty-state"><h3>Every planned post is out</h3><p class="muted" style="margin:0">Next month's plan lands on the 1st.</p></div>`,
       s.note, `<span class="pill">${doneCount} / ${all.length} posted</span>`) +
     block("Coming up", "The queue", up.length ? `<div class="queue">${up.map((p, i) => `<div class="qrow ${state.openPost === p.id ? "open" : ""}">
@@ -472,7 +477,7 @@ function renderToday() {
             <span>${esc(t.text)}${t.date < k && !t.done ? `<em class="carried">from ${esc(day(t.date))}</em>` : ""}</span>
             <button class="x" data-del="${esc(t.id)}" aria-label="Delete">✕</button></label>`).join("") : `<p class="muted small">Nothing on the list. Add the first thing you'll do.</p>`}</div>
         <p class="muted small" style="margin-top:10px">Unticked tasks carry over to tomorrow.</p>`)}
-        ${block("Content", "Today's 3 posts", `<div class="glass card"><div class="threeposts">${today3.map((p) => `<label class="tpost ${postDone(p.id) ? "done" : ""}"><input type="checkbox" data-tpost="${esc(p.id)}" ${postDone(p.id) ? "checked" : ""}><span>${esc(p.title)}<small>${esc(p.pillar)}</small></span></label>`).join("") || `<p class="muted">Every planned post is out.</p>`}</div>
+        ${block("Content", "Today's 3 posts", `<div class="glass card"><div class="threeposts">${today3.map((p) => `<label class="tpost ${postDone(p.id) ? "done" : ""}"><input type="checkbox" data-tpost="${esc(p.id)}" ${postDone(p.id) ? "checked" : ""}><span>${esc(p.title)}<small>${esc(p.pillar)}</small></span></label>`).join("") || `<p class="muted">${notStarted() ? "First three start " + esc(day(data.posts.start + "T12:00:00")) + "." : "Every planned post is out."}</p>`}</div>
           <p class="small" style="margin:14px 0 0">${postedN === 3 ? `<span class="hl">All 3 out today.</span>` : `<a href="#content">Open the structures →</a>`}</p></div>`)}
       </div>
       <div>${block("Habits", "The daily checklist", data.life.habits.map((g) => `<div class="glass card habit-group"><span class="tag">${esc(g.group)}</span>
