@@ -1,0 +1,56 @@
+{
+  "updated": "2026-12-17",
+  "filter": "Only stories you can show someone using, step by step, for something real. No model leaderboards, funding gossip or hype.",
+  "items": [
+    {
+      "title": "Nano Banana 3 edits one object at a time and splits images into layers",
+      "date": "2026-12-09",
+      "source": "AI Tools Recap",
+      "url": "https://www.aitoolsrecap.com/Month/december",
+      "verdict": "Show it",
+      "what": "Google DeepMind's new image model can change a single object without touching the rest, and separate an image into layers.",
+      "sam": "A solo founder can fix product photos, thumbnails and ads without redoing the whole image or opening Photoshop.",
+      "format": "Screen recording: take one real product photo, change only the background, then the product colour. Before and after in 30 seconds."
+    },
+    {
+      "title": "GPT-6.3 Astra launches with native audio and video",
+      "date": "2026-12-14",
+      "source": "This Week in AI in Marketing",
+      "url": "https://anicca.co.uk/blog/2026-12-14-ai-in-marketing-management/",
+      "verdict": "Show it",
+      "what": "OpenAI's newest model, faster, with audio and video handled natively.",
+      "sam": "Useful if it does a real job better: test it on one task Sam already does, like turning a voice note into a client proposal.",
+      "format": "Side by side: same real task in the old model and the new one. Only post it if the difference is visible."
+    },
+    {
+      "title": "Google's Gemini agent rolls out worldwide",
+      "date": "2026-12-09",
+      "source": "This Week in AI in Marketing",
+      "url": "https://anicca.co.uk/blog/2026-12-14-ai-in-marketing-management/",
+      "verdict": "Show it",
+      "what": "Google Cloud began a worldwide rollout of its single AI assistant for work.",
+      "sam": "Tiny businesses on Google Workspace could hand off inbox and admin jobs. Worth testing on a real inbox.",
+      "format": "\"I gave it my actual inbox for a day\": what it handled, what it got wrong, time saved."
+    },
+    {
+      "title": "Google adds AI Overviews and AI Mode data to Search Console",
+      "date": "2026-12-11",
+      "source": "MarketingProfs",
+      "url": "https://www.marketingprofs.com/opinions/2026/56501/ai-update-december-11-2026-ai-news-and-views-from-the-past-week",
+      "verdict": "Show it",
+      "what": "Site owners can now see clicks, impressions and click-through rates from Google's AI search features.",
+      "sam": "Anyone with a website can finally check whether AI search is sending them visitors.",
+      "format": "Walkthrough: where to find the report in Search Console in 3 clicks, and what the numbers mean."
+    },
+    {
+      "title": "AI share prices swing on revenue reports",
+      "date": "2026-12-04",
+      "source": "This Week in AI in Marketing",
+      "url": "https://anicca.co.uk/blog/2026-12-07-ai-in-marketing-management/",
+      "verdict": "Skip",
+      "what": "Market news about AI company shares.",
+      "sam": "Nothing Sam can do with it.",
+      "format": "Not for you. It fails the no-slop filter."
+    }
+  ]
+}

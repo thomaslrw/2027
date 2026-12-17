@@ -1,0 +1,39 @@
+{
+  "updated": "2026-12-17T19:36:00Z",
+  "source": "Buffer",
+  "window": "Last 30 days",
+  "channels": [
+    {
+      "service": "instagram",
+      "name": "toms.gpt",
+      "posts": 0,
+      "views": 0,
+      "reactions": 0,
+      "comments": 0
+    },
+    {
+      "service": "tiktok",
+      "name": "thomas.lrw",
+      "posts": 0,
+      "views": 0,
+      "reactions": 0,
+      "comments": 0
+    },
+    {
+      "service": "youtube",
+      "name": "Thomas Whitehead",
+      "posts": 0,
+      "views": 0,
+      "reactions": 0,
+      "comments": 0
+    }
+  ],
+  "totals": {
+    "posts": 0,
+    "views": 0,
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0
+  },
+  "note": "No posts sent through Buffer yet. Numbers appear once you post through it."
+}
