@@ -133,7 +133,7 @@ function postCard(p, n, full) {
   const done = !!postDone(p.id);
   const beat = (label, text) => text ? `<dt>${esc(label)}</dt><dd>${esc(text)}</dd>` : "";
   return `<article class="glass card postc ${done ? "done" : ""}">
-    <div class="postc-top"><span class="num-s">${String(n).padStart(2, "0")}</span>${p.slot ? `<span class="ptag slot">${esc(p.slot)}</span>` : ""}<span class="ptag ${PILLAR_TAG[p.pillar] || ""}">${esc(p.pillar)}</span><span class="fmt">${esc(p.format)}</span></div>
+    <div class="postc-top"><span class="num-s">${String(n).padStart(2, "0")}</span>${p.slot ? `<span class="ptag pslot">${esc(p.slot)}</span>` : ""}<span class="ptag ${PILLAR_TAG[p.pillar] || ""}">${esc(p.pillar)}</span><span class="fmt">${esc(p.format)}</span></div>
     <h3>${esc(p.title)}</h3>
     <p class="hookline"><span class="mono say">Say</span>"${esc(p.hook)}"</p>
     ${full ? `<dl class="beats">
@@ -170,7 +170,7 @@ function renderContent() {
       : `<div class="glass empty-state"><h3>Every planned post is out</h3><p class="muted" style="margin:0">Next month's plan lands on the 1st.</p></div>`,
       s.note, `<span class="pill">${doneCount} / ${all.length} posted</span>`) +
     block("Coming up", "The queue", up.length ? `<div class="queue">${up.map((p, i) => `<div class="qrow ${state.openPost === p.id ? "open" : ""}">
-        <span class="qdate mono">${esc(when(i))}</span>${state.openPost === p.id ? postCard(p, idx(p), true) : `<button class="glass qitem" data-popen="${esc(p.id)}"><span class="num-s">${String(idx(p)).padStart(2, "0")}</span>${p.slot ? `<span class="ptag slot">${esc(p.slot)}</span>` : ""}<span class="qtitle">${esc(p.title)}</span></button>`}
+        <span class="qdate mono">${esc(when(i))}</span>${state.openPost === p.id ? postCard(p, idx(p), true) : `<button class="glass qitem" data-popen="${esc(p.id)}"><span class="num-s">${String(idx(p)).padStart(2, "0")}</span>${p.slot ? `<span class="ptag pslot">${esc(p.slot)}</span>` : ""}<span class="qtitle">${esc(p.title)}</span></button>`}
       </div>`).join("")}</div>` : `<p class="muted">Nothing left in the queue this month.</p>`, "Miss a day and everything moves forward, so the order never breaks.") +
     block("Every post", "The structure", `<div class="grid g2"><div class="glass card"><ol class="structure">${s.structure.map((b) => `<li><b>${esc(b.beat)}</b> <span class="mono">${esc(b.time)}</span><p>${esc(b.rule)}</p></li>`).join("")}</ol></div>
       <div class="glass card"><span class="tag">Non-negotiables</span>${list(s.rules)}</div></div>`, "Built from retention research: small specific curiosity gaps, stacked loops, a surprise halfway, and a payoff you can see.") +

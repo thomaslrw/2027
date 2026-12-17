@@ -473,5 +473,6 @@ html, body { overflow-x: clip; }
 .ring-t b { font-size: 21px; }
 .ring-t span { font-size: 11px; }
 .ring-t small { font-size: 8.5px; max-width: 84px; line-height: 1.3; }
-.ptag.slot { background: var(--ink); color: #fff; }
+.ptag.pslot { background: transparent; color: var(--muted); padding: 3px 0; margin-right: 2px; }
+.ptag.pslot::after { content: " ·"; color: var(--dim); }
 .hookline .say { display: block; font-size: 10px; color: var(--orange-2); margin-bottom: 4px; font-weight: 500; }
