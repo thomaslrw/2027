@@ -1,1 +1,573 @@
-{"updated":"","source":"Garmin","days":[]}
+{
+  "updated": "2026-12-17T23:38:16.516Z",
+  "source": "Garmin",
+  "days": [
+    {
+      "date": "2026-06-20",
+      "steps": 15311,
+      "restingHr": 67,
+      "stress": 37,
+      "bodyBatteryHigh": 34,
+      "bodyBatteryLow": 5,
+      "bodyBatteryCharged": 29,
+      "intensityMinutes": 3
+    },
+    {
+      "date": "2026-06-21",
+      "steps": 12154,
+      "restingHr": 66,
+      "stress": 45,
+      "bodyBatteryHigh": 11,
+      "bodyBatteryLow": 5,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 12
+    },
+    {
+      "date": "2026-06-22",
+      "steps": 12242,
+      "restingHr": 61,
+      "stress": 25,
+      "bodyBatteryHigh": 16,
+      "bodyBatteryLow": 8,
+      "bodyBatteryCharged": 4,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-05",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-06",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-07",
+      "steps": 10962,
+      "restingHr": 71,
+      "stress": 73,
+      "bodyBatteryHigh": 47,
+      "bodyBatteryLow": 8,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-08",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-09",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-10",
+      "steps": 6240,
+      "restingHr": 62,
+      "stress": 40,
+      "bodyBatteryHigh": 62,
+      "bodyBatteryLow": 34,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-11",
+      "steps": 21176,
+      "restingHr": 71,
+      "stress": 57,
+      "bodyBatteryHigh": 62,
+      "bodyBatteryLow": 30,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-12",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-13",
+      "steps": 7579,
+      "restingHr": 70,
+      "stress": 52,
+      "bodyBatteryHigh": 70,
+      "bodyBatteryLow": 14,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 26
+    },
+    {
+      "date": "2026-07-14",
+      "steps": 3053,
+      "restingHr": 50,
+      "stress": 40,
+      "bodyBatteryHigh": 5,
+      "bodyBatteryLow": 5,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-15",
+      "steps": null,
+      "restingHr": 75,
+      "stress": -1,
+      "bodyBatteryHigh": 38,
+      "bodyBatteryLow": 38,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-16",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-26",
+      "steps": 26,
+      "restingHr": 64,
+      "stress": 23,
+      "bodyBatteryHigh": 46,
+      "bodyBatteryLow": 45,
+      "bodyBatteryCharged": 1,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-27",
+      "steps": 80,
+      "restingHr": 53,
+      "stress": 13,
+      "bodyBatteryHigh": 100,
+      "bodyBatteryLow": 45,
+      "bodyBatteryCharged": 66,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-28",
+      "steps": 21,
+      "restingHr": 56,
+      "stress": 13,
+      "bodyBatteryHigh": 83,
+      "bodyBatteryLow": 71,
+      "bodyBatteryCharged": 14,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-29",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-30",
+      "steps": 1491,
+      "restingHr": 67,
+      "stress": 39,
+      "bodyBatteryHigh": 50,
+      "bodyBatteryLow": 30,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-07-31",
+      "steps": null,
+      "restingHr": 55,
+      "stress": 11,
+      "bodyBatteryHigh": 100,
+      "bodyBatteryLow": 58,
+      "bodyBatteryCharged": 42,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-01",
+      "steps": 25397,
+      "restingHr": 52,
+      "stress": 32,
+      "bodyBatteryHigh": 97,
+      "bodyBatteryLow": 25,
+      "bodyBatteryCharged": 35,
+      "intensityMinutes": 19
+    },
+    {
+      "date": "2026-08-02",
+      "steps": 71,
+      "restingHr": 55,
+      "stress": 12,
+      "bodyBatteryHigh": 58,
+      "bodyBatteryLow": 49,
+      "bodyBatteryCharged": 9,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-03",
+      "steps": 7277,
+      "restingHr": 61,
+      "stress": 36,
+      "bodyBatteryHigh": 21,
+      "bodyBatteryLow": 14,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 26
+    },
+    {
+      "date": "2026-08-04",
+      "steps": 450,
+      "restingHr": 62,
+      "stress": 21,
+      "bodyBatteryHigh": 20,
+      "bodyBatteryLow": 18,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-05",
+      "steps": null,
+      "restingHr": 61,
+      "stress": 21,
+      "bodyBatteryHigh": 64,
+      "bodyBatteryLow": 18,
+      "bodyBatteryCharged": 2,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-06",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-07",
+      "steps": 63,
+      "restingHr": 53,
+      "stress": 11,
+      "bodyBatteryHigh": 43,
+      "bodyBatteryLow": 21,
+      "bodyBatteryCharged": 22,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-08",
+      "steps": 86,
+      "restingHr": 48,
+      "stress": 4,
+      "bodyBatteryHigh": 99,
+      "bodyBatteryLow": 43,
+      "bodyBatteryCharged": 56,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-09",
+      "steps": 57,
+      "restingHr": 52,
+      "stress": 8,
+      "bodyBatteryHigh": 100,
+      "bodyBatteryLow": 49,
+      "bodyBatteryCharged": 49,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-10",
+      "steps": 56,
+      "restingHr": 52,
+      "stress": 15,
+      "bodyBatteryHigh": 100,
+      "bodyBatteryLow": 39,
+      "bodyBatteryCharged": 45,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-11",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-12",
+      "steps": 176,
+      "restingHr": 52,
+      "stress": 17,
+      "bodyBatteryHigh": 95,
+      "bodyBatteryLow": 51,
+      "bodyBatteryCharged": 45,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-13",
+      "steps": 40,
+      "restingHr": 54,
+      "stress": 22,
+      "bodyBatteryHigh": 65,
+      "bodyBatteryLow": 51,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-14",
+      "steps": 53,
+      "restingHr": 54,
+      "stress": 25,
+      "bodyBatteryHigh": 93,
+      "bodyBatteryLow": 43,
+      "bodyBatteryCharged": 50,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-15",
+      "steps": 13348,
+      "restingHr": 49,
+      "stress": 21,
+      "bodyBatteryHigh": 100,
+      "bodyBatteryLow": 36,
+      "bodyBatteryCharged": 31,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-16",
+      "steps": 163,
+      "restingHr": 51,
+      "stress": 14,
+      "bodyBatteryHigh": 97,
+      "bodyBatteryLow": 27,
+      "bodyBatteryCharged": 77,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-17",
+      "steps": 5884,
+      "restingHr": 50,
+      "stress": 37,
+      "bodyBatteryHigh": 97,
+      "bodyBatteryLow": 10,
+      "bodyBatteryCharged": 56,
+      "intensityMinutes": 0,
+      "hrv": 62
+    },
+    {
+      "date": "2026-08-18",
+      "steps": 4116,
+      "restingHr": 53,
+      "stress": 26,
+      "bodyBatteryHigh": 79,
+      "bodyBatteryLow": 9,
+      "bodyBatteryCharged": 72,
+      "intensityMinutes": 0,
+      "hrv": 55
+    },
+    {
+      "date": "2026-08-19",
+      "steps": 9163,
+      "restingHr": 55,
+      "stress": 41,
+      "bodyBatteryHigh": 45,
+      "bodyBatteryLow": 12,
+      "bodyBatteryCharged": 2,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-20",
+      "steps": 793,
+      "restingHr": 49,
+      "stress": 21,
+      "bodyBatteryHigh": 91,
+      "bodyBatteryLow": 12,
+      "bodyBatteryCharged": 82,
+      "intensityMinutes": 0,
+      "hrv": 54
+    },
+    {
+      "date": "2026-08-21",
+      "steps": 1629,
+      "restingHr": 51,
+      "stress": 20,
+      "bodyBatteryHigh": 78,
+      "bodyBatteryLow": 26,
+      "bodyBatteryCharged": 54,
+      "intensityMinutes": 0,
+      "hrv": 51
+    },
+    {
+      "date": "2026-08-22",
+      "steps": 20,
+      "restingHr": 56,
+      "stress": 19,
+      "bodyBatteryHigh": 76,
+      "bodyBatteryLow": 18,
+      "bodyBatteryCharged": 3,
+      "intensityMinutes": 0,
+      "hrv": 55
+    },
+    {
+      "date": "2026-08-23",
+      "steps": null,
+      "restingHr": 67,
+      "stress": 66,
+      "bodyBatteryHigh": 82,
+      "bodyBatteryLow": 81,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-24",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": 21,
+      "bodyBatteryLow": 21,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-25",
+      "steps": 22,
+      "restingHr": 82,
+      "stress": 46,
+      "bodyBatteryHigh": 51,
+      "bodyBatteryLow": 51,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-26",
+      "steps": 1176,
+      "restingHr": 52,
+      "stress": 30,
+      "bodyBatteryHigh": 99,
+      "bodyBatteryLow": 26,
+      "bodyBatteryCharged": 51,
+      "intensityMinutes": 0,
+      "hrv": 50
+    },
+    {
+      "date": "2026-08-27",
+      "steps": 114,
+      "restingHr": 53,
+      "stress": 18,
+      "bodyBatteryHigh": 78,
+      "bodyBatteryLow": 25,
+      "bodyBatteryCharged": 53,
+      "intensityMinutes": 0,
+      "hrv": 45
+    },
+    {
+      "date": "2026-08-28",
+      "steps": 3668,
+      "restingHr": 58,
+      "stress": 79,
+      "bodyBatteryHigh": 44,
+      "bodyBatteryLow": 38,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-29",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-30",
+      "steps": null,
+      "restingHr": 76,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-08-31",
+      "steps": null,
+      "restingHr": null,
+      "stress": -1,
+      "bodyBatteryHigh": null,
+      "bodyBatteryLow": null,
+      "bodyBatteryCharged": null,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-09-01",
+      "steps": 4060,
+      "restingHr": 58,
+      "stress": 82,
+      "bodyBatteryHigh": 48,
+      "bodyBatteryLow": 38,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 2
+    },
+    {
+      "date": "2026-09-02",
+      "steps": null,
+      "restingHr": 72,
+      "stress": -1,
+      "bodyBatteryHigh": 48,
+      "bodyBatteryLow": 48,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 0
+    },
+    {
+      "date": "2026-09-03",
+      "steps": 3388,
+      "restingHr": 91,
+      "stress": 80,
+      "bodyBatteryHigh": 26,
+      "bodyBatteryLow": 17,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 2
+    },
+    {
+      "date": "2026-09-04",
+      "steps": 4209,
+      "restingHr": 135,
+      "stress": 72,
+      "bodyBatteryHigh": 23,
+      "bodyBatteryLow": 16,
+      "bodyBatteryCharged": 0,
+      "intensityMinutes": 58
+    }
+  ]
+}
