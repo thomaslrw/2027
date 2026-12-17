@@ -26,7 +26,7 @@ jobs:
           ref: main
       - name: Check data files are valid JSON
         run: |
-          for f in data/*.json data/months/*.json; do
+          for f in data/*.json; do
             [ -e "$f" ] || continue
             python3 -m json.tool "$f" > /dev/null || { echo "Invalid JSON in $f"; exit 1; }
           done

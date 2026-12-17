@@ -1,16 +1,9 @@
-// A photo strip above the Content and Jobs pages. Self-contained; it only
+// A photo strip above the Jobs page. Self-contained; it only
 // reads the URL hash and keeps its own state in localStorage.
 
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
 
 const BOARD = {
-  content: [
-    { id: "1615874959474-d609969a20ed", cap: "Your own place, plants everywhere", big: true },
-    { id: "1509042239860-f550ce710b93", cap: "Coffee first, then create" },
-    { id: "1517694712202-14dd9538aa97", cap: "One video a day" },
-    { id: "1600210492486-724fe5c67fb0", cap: "Light, space, calm" },
-    { id: "1536376072261-38c75010e6c9", cap: "A loft full of books" },
-  ],
   jobs: [
     { id: "1513635269975-59663e0ac1ad", cap: "London is the next chapter", big: true },
     { id: "1449824913935-59a10b8d2000", cap: "Big-city energy" },
@@ -33,9 +26,8 @@ let mode = null;
 
 function currentMode() {
   const h = location.hash.replace("#", "");
-  if (h.startsWith("jobs")) return "jobs";
   if (h.startsWith("inbox")) return null;
-  return "content";
+  return "jobs";
 }
 
 function render() {
