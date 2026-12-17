@@ -1,0 +1,259 @@
+{
+  "intro": "Your baseline for every video. Everything here is editable: change a value and it saves. Reset brings back the default.",
+  "luts": [
+    {
+      "name": "TW Warm Film",
+      "file": "presets/TW-Warm-Film.cube",
+      "use": "Normal (non-Log) footage. Your creative look."
+    },
+    {
+      "name": "TW Apple Log to Rec709",
+      "file": "presets/TW-Apple-Log-to-Rec709.cube",
+      "use": "Apple Log footage. Conversion only."
+    },
+    {
+      "name": "TW Apple Log Warm Film",
+      "file": "presets/TW-Apple-Log-Warm-Film.cube",
+      "use": "Apple Log footage. Conversion and look in one."
+    }
+  ],
+  "preview": "presets/lut-preview.jpg",
+  "sections": [
+    {
+      "id": "layout",
+      "name": "Frame and layout",
+      "rows": [
+        [
+          "Canvas",
+          "1080 × 1920 (9:16)"
+        ],
+        [
+          "Split screen",
+          "Two 4:3 panels stacked and touching: 1080 × 810 each"
+        ],
+        [
+          "Bars",
+          "150 px black bars, top and bottom"
+        ],
+        [
+          "Top panel",
+          "Screen recording, graphics or examples for that section"
+        ],
+        [
+          "Bottom panel",
+          "You talking, sat on the right of frame"
+        ],
+        [
+          "Full-frame moments",
+          "Hook and intro line filmed full frame, no graphics"
+        ]
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Camera (Blackmagic Camera app)",
+      "rows": [
+        [
+          "Phone",
+          "iPhone 16 Pro Max"
+        ],
+        [
+          "Resolution and frame rate",
+          "4K, 30 fps"
+        ],
+        [
+          "Shutter",
+          "180° (1/60 at 30 fps)"
+        ],
+        [
+          "White balance",
+          "Locked, e.g. 4300K (match your lamp)"
+        ],
+        [
+          "Profile",
+          "Apple Log or normal (decide and stick to it)"
+        ],
+        [
+          "Exposure",
+          "Locked; with Log, slightly brighter than looks right"
+        ],
+        [
+          "Monitoring LUT",
+          "Matching TW LUT loaded for preview"
+        ],
+        [
+          "Recording to",
+          "External SSD over USB-C"
+        ]
+      ]
+    },
+    {
+      "id": "colour",
+      "name": "Colour and image",
+      "rows": [
+        [
+          "LUT",
+          "TW Warm Film (or TW Apple Log Warm Film for Log)"
+        ],
+        [
+          "LUT intensity",
+          "100%, lower per shot if needed"
+        ],
+        [
+          "Grain",
+          "Light film grain on the filmed half"
+        ],
+        [
+          "Diffusion",
+          "Black diffusion 1/4 on the lens"
+        ],
+        [
+          "Top panel graphics",
+          "Black background, greyscale liquid glass, 3D depth, subtle motion only"
+        ],
+        [
+          "Screen recordings",
+          "Cap, auto-zoom on, cursor smoothing on"
+        ]
+      ]
+    },
+    {
+      "id": "fonts",
+      "name": "Fonts and colours",
+      "rows": [
+        [
+          "Caption font",
+          "Geist SemiBold (or Inter SemiBold)"
+        ],
+        [
+          "Caption size and style",
+          "1 to 3 words at a time, centred, bold"
+        ],
+        [
+          "Title font",
+          "Geist Bold"
+        ],
+        [
+          "Text on footage",
+          "#FFFFFF white"
+        ],
+        [
+          "Text on light graphics",
+          "#15120F near-black"
+        ],
+        [
+          "Accent (one key word)",
+          "#F26A1B orange"
+        ],
+        [
+          "Graphics palette",
+          "Black, white and greys only"
+        ]
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Audio",
+      "rows": [
+        [
+          "Mic",
+          "DJI Osmo mic into the phone"
+        ],
+        [
+          "Voice level",
+          "Peaks around -6 dB, average around -14 LUFS"
+        ],
+        [
+          "Music",
+          "Low ambient, about -25 dB under the voice"
+        ],
+        [
+          "Sound effects",
+          "Whoosh or pop on each graphic, ticks on counters, strongest in the hook"
+        ]
+      ]
+    },
+    {
+      "id": "edit",
+      "name": "Edit presets",
+      "rows": [
+        [
+          "Editor",
+          "CapCut"
+        ],
+        [
+          "Layout switches",
+          "Every 2 to 4 seconds on key words: full face, full graphic, split"
+        ],
+        [
+          "Zooms",
+          "Slow push-in on key points, punch-in on new steps"
+        ],
+        [
+          "Pacing",
+          "Something changes on screen every 2 to 3 seconds"
+        ],
+        [
+          "Length",
+          "90 to 120 seconds"
+        ],
+        [
+          "Ending",
+          "Last line echoes the hook"
+        ]
+      ]
+    },
+    {
+      "id": "export",
+      "name": "Export",
+      "rows": [
+        [
+          "Resolution",
+          "1080 × 1920"
+        ],
+        [
+          "Frame rate",
+          "30 fps"
+        ],
+        [
+          "Codec and bitrate",
+          "H.264, about 14 Mbps"
+        ],
+        [
+          "Audio",
+          "AAC, 48 kHz"
+        ],
+        [
+          "Posting",
+          "Buffer to Instagram, TikTok and YouTube Shorts"
+        ]
+      ]
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "rows": [
+        [
+          "Camera",
+          "Blackmagic Camera"
+        ],
+        [
+          "Screen recording",
+          "Cap (cap.so)"
+        ],
+        [
+          "Editing",
+          "CapCut"
+        ],
+        [
+          "Posting and analytics",
+          "Buffer"
+        ],
+        [
+          "Research",
+          "vidIQ, this dashboard"
+        ]
+      ]
+    }
+  ]
+}

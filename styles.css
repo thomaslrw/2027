@@ -476,3 +476,11 @@ html, body { overflow-x: clip; }
 .ptag.pslot { background: transparent; color: var(--muted); padding: 3px 0; margin-right: 2px; }
 .ptag.pslot::after { content: " ·"; color: var(--dim); }
 .hookline .say { display: block; font-size: 10px; color: var(--orange-2); margin-bottom: 4px; font-weight: 500; }
+/* ---------- presets ---------- */
+.prows { display: grid; gap: 8px; }
+.prow { display: grid; grid-template-columns: 220px 1fr 64px; gap: 12px; align-items: center; }
+.prow > span:first-child { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
+.prow .input { padding: 9px 12px; font-size: 13.5px; }
+.prow .input.lbl { font-weight: 500; }
+.lutprev { width: 100%; border-radius: 12px; display: block; }
+@media (max-width: 640px) { .prow { grid-template-columns: 1fr; gap: 4px; } }

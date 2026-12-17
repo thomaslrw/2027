@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html styles.css app.js config.js manifest.json _site/
-          cp -r data vendor img _site/
+          cp -r data vendor img presets _site/
           sed -i "s/__V__/$(git rev-parse --short=8 HEAD)/g" _site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -10,15 +10,16 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const FILES = ["presets", "posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
 const MAIN = ["today", "content", "spark", "data", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
-const FOUND = ["icp", "brand", "pillars", "checklist"];
+const FOUND = ["icp", "brand", "pillars", "presets", "checklist"];
 const VIEWS = [...MAIN, ...LIFE, ...FOUND];
 const data = {};
 const state = {};
 
 const HERO = {
+  presets: ["Foundations · Presets", "One look, <em>every</em> video.", "Your editing and branding baseline. Change anything when you find something better."],
   data: ["Data", "Follow the <em>numbers</em>.", "Everything you tick, log and post, turned into what's working, the holes, and what to double down on."],
   today: ["", "", ""],
   vision: ["Life · Vision", "Why I'm <em>doing this</em>.", "Come back here when doubt hits or you drift off track."],
@@ -853,9 +854,33 @@ function renderStrip() {
   ].map(([a, b]) => `<span><em>${esc(a)}</em> ${esc(b)}</span>`).join("");
 }
 
+// ---------- Presets: the video style baseline, editable ----------
+function presetVal(sec, i, def) { return items[`preset-${sec}-${i}`]?.value ?? def; }
+function renderPresets() {
+  const P = data.presets;
+  const extra = (sec) => byKind("prow").filter((r) => r.section === sec).sort((a, b) => (a.created || "").localeCompare(b.created || ""));
+  return block("Colour", "LUTs", `<div class="grid g3">${P.luts.map((l) => card("LUT", l.name, `<p class="muted">${esc(l.use)}</p><a class="btn sm primary" href="${esc(l.file)}" download>Download .cube</a>`)).join("")}</div>
+      <div class="glass card" style="margin-top:14px"><span class="tag">Preview</span><img src="${esc(P.preview)}" alt="LUT preview: original, warm film, raw log, log converted, log warm film" class="lutprev"></div>`, P.intro) +
+    P.sections.map((sec) => block("Preset", sec.name, `<div class="glass card"><div class="prows">
+      ${sec.rows.map(([label, def], i) => { const v = presetVal(sec.id, i, def); return `<label class="prow"><span>${esc(label)}</span><input class="input" data-preset="${esc(sec.id)}-${i}" data-def="${esc(def)}" value="${esc(v)}">${v !== def ? `<button class="btn sm ghost" data-preset-reset="${esc(sec.id)}-${i}" title="Back to default">Reset</button>` : `<span></span>`}</label>`; }).join("")}
+      ${extra(sec.id).map((r) => `<label class="prow"><input class="input lbl" data-prow="${esc(r.id)}" data-f="label" value="${esc(r.label)}" placeholder="Name"><input class="input" data-prow="${esc(r.id)}" data-f="value" value="${esc(r.value)}" placeholder="Value"><button class="btn sm ghost" data-del="${esc(r.id)}">✕</button></label>`).join("")}
+      </div><button class="btn sm" data-prow-add="${esc(sec.id)}" style="margin-top:10px">+ Add a row</button></div>`)).join("");
+}
+function bindPresets() {
+  $$("[data-preset]").forEach((el) => el.addEventListener("change", async () => {
+    const v = el.value.trim();
+    if (v === el.dataset.def || !v) await dropItem("preset-" + el.dataset.preset);
+    else await putItem({ id: "preset-" + el.dataset.preset, kind: "preset", value: v, created: new Date().toISOString() });
+    render();
+  }));
+  $$("[data-preset-reset]").forEach((b) => b.addEventListener("click", async (e) => { e.preventDefault(); await dropItem("preset-" + b.dataset.presetReset); render(); }));
+  $$("[data-prow-add]").forEach((b) => b.addEventListener("click", async () => { await putItem({ id: "prow-" + uid(), kind: "prow", section: b.dataset.prowAdd, label: "", value: "", created: new Date().toISOString() }); render(); }));
+  $$("[data-prow]").forEach((el) => el.addEventListener("change", async () => { const it = items[el.dataset.prow]; if (it) { it[el.dataset.f] = el.value.trim(); await putItem(it); } }));
+}
+
 // ---------- routing ----------
-const RENDER = { data: renderData, spark: renderSpark, today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
-const BIND = { spark: bindSpark, today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
+const RENDER = { presets: renderPresets, data: renderData, spark: renderSpark, today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
+const BIND = { presets: bindPresets, spark: bindSpark, today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
 
 function render() {
   const h = location.hash.slice(1);
