@@ -523,3 +523,13 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .eng-in, .eng-pulse, .eng-ring, .eng-bloom { animation: none; } .eng-in { opacity: 0; } }
 @media (max-width: 640px) { .engine { padding: 18px 16px; } .eng-lab { font-size: 19px; } .eng-lab.big { font-size: 20px; } .eng-curve .eng-lab { font-size: 26px; } .eng-stats b { font-size: 18px; } .eng-quote { font-size: 19px; } }
 .eng-stats + .eng-quote { margin-top: 22px; }
+
+/* ---------- Keep-on-track elements ---------- */
+.gate { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 14px; padding: 16px 20px; border-color: rgba(242,106,27,.45); }
+.gate .mono { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange-2); }
+.gate p { margin: 0; flex: 1; min-width: 200px; }
+.gate.done .mono { color: rgba(21,18,15,.5); }
+.doubt { display: block; margin-top: 12px; padding: 4px 2px; font-size: 14px; color: rgba(21,18,15,.6); text-decoration: none; }
+.doubt .mono { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange-2); margin-right: 8px; }
+.doubt b { color: var(--ink); }
+.doubt:hover { color: var(--ink); }

@@ -53,7 +53,7 @@
         {
           "id": "no-scroll",
           "name": "No phone for the first hour",
-          "why": "Start on your own plan, not everyone else's feed."
+          "why": "No lying in, no reaching for the phone. Start on your own plan."
         },
         {
           "id": "water-light",
@@ -63,7 +63,7 @@
         {
           "id": "plan",
           "name": "Plan the day",
-          "why": "Set today's 3 posts and top 3 to-dos before anything else."
+          "why": "Follow the plan, not emotions or urges. Set it before the day sets it for you."
         }
       ]
     },
@@ -72,8 +72,8 @@
       "items": [
         {
           "id": "deep-work",
-          "name": "2-hour deep work block",
-          "why": "Filming, editing or building. No messages, no feed."
+          "name": "2-hour deep work block, phone in another room",
+          "why": "Real work first (and only). Filming and editing without a phone."
         },
         {
           "id": "post-3",
@@ -104,6 +104,11 @@
           "id": "eat-well",
           "name": "Eat well",
           "why": "Proper meals, nothing that wrecks the afternoon."
+        },
+        {
+          "id": "no-screen-meals",
+          "name": "Eat without a screen",
+          "why": "No fake dopamine spikes. Just eat."
         },
         {
           "id": "read",
@@ -284,5 +289,19 @@
       "title": "If I don't start now, when will I ever?",
       "text": "Everybody has the same opportunity here. People quit six-figure jobs to pursue content and build something from it. So why waste that opportunity, and why not find out what it can do for me?"
     }
+  ],
+  "lines": [
+    "What if it does all work out?",
+    "Focus on the input. The output will come to fruition.",
+    "Me vs me, not me vs everybody else.",
+    "Follow the plan and the data, not emotions or urges.",
+    "Real work first (and only).",
+    "Meaningful and well crafted, even if it's slower.",
+    "It's a data gathering machine. Feed it.",
+    "Prove to yourself you can follow through.",
+    "Show up for yourself every day.",
+    "If I don't start now, when will I ever?",
+    "Stop focusing on why not.",
+    "Put in the reps. The fire comes from the reps."
   ]
 }

@@ -469,14 +469,20 @@ function renderToday() {
   wake.setHours(4, 0, 0, 0); bed.setHours(21, 0, 0, 0);
   const dayPct = Math.max(0, Math.min(100, (now - wake) / (bed - wake) * 100));
   const hoursLeft = Math.max(0, (bed - now) / 36e5);
-  const vision = data.life.vision || [];
-  const lines = vision.length ? vision.map((v) => v.text) : data.spark.positions;
+  const lines = (data.life.lines && data.life.lines.length) ? data.life.lines : data.spark.positions;
+  const fed = Object.values(items).filter((i) => i && i.kind === "pdone").length;
+  const started = !notStarted() && today3.length;
+  const gate = !started ? "" : postedN >= 3
+    ? `<div class="glass card gate done"><span class="mono">Real work</span><p><b>Done. 3 out today.</b> Anything else is a bonus.</p></div>`
+    : `<div class="glass card gate"><span class="mono">Real work first</span><p><b>${postedN}/3 posted.</b> No building, tweaking or planning until these are out.</p><a class="btn primary sm" href="#content">Open today's posts</a></div>`;
   const line = lines[Math.floor(Date.now() / 864e5) % lines.length];
   return block("", "", `<div class="glass card dayband">
       ${ring(dayPct, "of the day", hoursLeft > 0 ? hoursLeft.toFixed(1) + "h to 21:00" : "Bed by 21:00")}
       ${ring(score, "done", `${allHabits().filter((h) => habitDone(k, h.id)).length}/${allHabits().length} habits`)}
       <blockquote class="dayline"><span class="mono">Today's line</span><p>${esc(line)}</p></blockquote>
-    </div>`) + block("", "", `<div class="kpis">
+    </div>
+    ${gate}
+    <a class="doubt" href="#vision"><span class="mono">Doubting it?</span> It's a data gathering machine. <b>${fed}</b> input${fed === 1 ? "" : "s"} fed in so far. Read your why →</a>`) + block("", "", `<div class="kpis">
       <div class="glass kpi"><p class="l" style="margin:0">Day score</p><div class="v">${score}<span class="unit">%</span></div><div class="meter"><i style="width:${score}%"></i></div></div>
       <div class="glass kpi"><p class="l" style="margin:0">Training</p><div class="v sm">${esc(s?.session || "Rest")}</div><p class="muted small" style="margin:6px 0 0">${esc(s?.focus || "")}</p></div>
       <div class="glass kpi"><p class="l" style="margin:0">Sleep plan</p><div class="v sm">${esc(sl.wake)} <span class="muted">→</span> ${esc(sl.bed)}</div><p class="muted small" style="margin:6px 0 0">Phone down ${esc(sl.phoneDown)}</p></div>
