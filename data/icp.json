@@ -1,0 +1,56 @@
+{
+  "name": "Sam",
+  "oneLiner": "Sam is building something of their own and wants AI to actually help them get there.",
+  "profile": [
+    { "label": "Age", "value": "22 to 38" },
+    { "label": "Situation", "value": "Freelancer, side-hustler, solo founder or owner of a tiny business (1 to 5 people)" },
+    { "label": "AI level", "value": "Uses ChatGPT a bit. Feels behind. Overwhelmed by the hype." },
+    { "label": "Time", "value": "Short on it. Works on their thing around everything else." },
+    { "label": "Money", "value": "Already spends on tools, courses and help to get ahead" },
+    { "label": "Mindset", "value": "Ambitious, practical, allergic to fluff" }
+  ],
+  "segments": [
+    { "name": "The freelancer", "goal": "Do client work faster, win more clients, charge more", "example": "How I'd use AI to turn a client brief into a proposal in 10 minutes" },
+    { "name": "The side-hustler", "goal": "Build income around a job without burning out", "example": "The 3 AI setups that would save a side-hustler 5 hours a week" },
+    { "name": "The solo founder", "goal": "Ship, market and run a product alone", "example": "How I built and launched a product by directing AI, start to finish" },
+    { "name": "The tiny business owner", "goal": "Win more customers, spend less time on admin", "example": "How a detailing studio could stop losing enquiries in its DMs" }
+  ],
+  "pains": [
+    "Feels behind on AI but doesn't know where to start",
+    "Drowning in AI hype, tool lists and contradicting advice",
+    "Tried ChatGPT, got generic output, gave up",
+    "Too little time for the work that actually grows their thing",
+    "Admin, follow-ups and busywork eat their week",
+    "Doesn't know which tools are worth paying for"
+  ],
+  "desires": [
+    "More income from what they're already doing",
+    "Hours back every week",
+    "To feel ahead instead of behind",
+    "To build something real that's theirs",
+    "Clear steps they can follow today, not theory"
+  ],
+  "objections": [
+    { "q": "I'm not technical.", "a": "Neither am I. I build by directing AI, and I show every click." },
+    { "q": "AI output is generic.", "a": "Because most people give it nothing to work with. I show you how to give it context." },
+    { "q": "I don't have time to learn this.", "a": "Every video is one thing you can set up today in under an hour." },
+    { "q": "Who are you to teach this?", "a": "I'm not an expert. I'm one step ahead, testing it on my own work and showing the results." }
+  ],
+  "whereTheyAre": ["Instagram Reels", "TikTok", "YouTube (long walkthroughs)", "LinkedIn (the professional side)", "Newsletters", "Skool and online communities"],
+  "alreadyPaysFor": ["ChatGPT or Claude subscriptions", "Notion, Canva and similar tools", "Courses and communities", "Website builders and automation tools", "Freelancers for jobs they can't do"],
+  "theirWords": [
+    "\"I know I should be using AI more\"",
+    "\"I don't know where to start\"",
+    "\"There's too much out there\"",
+    "\"I just want something that works\"",
+    "\"I don't have time for this\"",
+    "\"Is it actually worth paying for?\""
+  ],
+  "notSam": [
+    "Developers and engineers looking for deep technical content",
+    "Big companies and enterprise buyers",
+    "People who just want AI news and entertainment",
+    "Anyone looking for get-rich-quick shortcuts"
+  ],
+  "test": "Could Sam use this this week to earn money, save time or move something forward?"
+}

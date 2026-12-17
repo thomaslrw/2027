@@ -3,58 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jobs Dashboard</title>
-  <link rel="icon" type="image/png" href="img/favicon.png?v=__V__">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=__V__">
+  <title>Branding</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100C'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23E0A458'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap">
-  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css?v=__V__">
-  <link rel="stylesheet" href="theme.css?v=__V__">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap appnav">
-      <nav class="apps" aria-label="Sections">
-        <a href="#jobs" data-app="jobs">Jobs</a>
-        <a href="#inbox" data-app="inbox">Inbox <span id="inbox-count" class="nav-count" hidden></span></a>
-      </nav>
-      <div class="sync">
-        <span id="sync-status" class="chip">Loading</span>
-        <button id="sync-btn" class="btn ghost" hidden>Sign in to sync</button>
-      </div>
-    </div>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
+  <header class="top">
+    <div class="wrap">
+      <div class="topbar">
+        <p class="eyebrow">Thomas Whitehead</p>
+        <div class="sync"><a class="btn sm" href="jobs/">Jobs</a><span id="sync-status" class="chip small">Saved on this device</span><button id="sync-btn" class="btn" hidden>Sign in to sync</button></div>
+      </div>
+      <h1 id="hero-title">Practical AI that actually does something.</h1>
+      <p id="hero-sub" class="lede"></p>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#brand" data-view="brand">Brand</a>
+        <a href="#icp" data-view="icp">ICP</a>
+        <a href="#content" data-view="content">Content</a>
+        <a href="#checklist" data-view="checklist">Checklist</a>
+        <a href="#inspiration" data-view="inspiration">Inspiration</a>
+        <a href="#opportunities" data-view="opportunities">Opportunities</a>
+        <a href="#ideas" data-view="ideas">Ideas</a>
+      </nav>
+    </div>
   </header>
 
-  <main class="wrap">
-    <section id="studio" class="studio" hidden></section>
-    <section id="view-jobs" class="view" hidden></section>
-    <section id="view-inbox" class="view" hidden></section>
-    <p id="load-error" class="notice" hidden></p>
+  <main class="wrap" id="main">
+    <p class="muted">Loading</p>
   </main>
+
+  <footer class="wrap foot"><p class="muted small">No slop. No hype.</p></footer>
 
   <dialog id="login">
     <form id="login-form" method="dialog">
       <h2>Sign in to sync</h2>
-      <p class="muted">We'll email you a magic link. Your applications then sync between your phone and laptop.</p>
-      <label for="login-email">Email</label>
-      <input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <p class="muted">We'll email you a magic link. Your ideas and saved reels then sync between your phone and laptop.</p>
+      <input id="login-email" class="input" type="email" autocomplete="email" required placeholder="you@example.com">
       <p id="login-msg" class="muted small" role="status"></p>
-      <div class="row">
-        <button type="button" class="btn ghost" id="login-cancel">Cancel</button>
-        <button type="submit" class="btn" id="login-send">Send link</button>
-      </div>
+      <div class="row"><button type="button" class="btn" id="login-cancel">Cancel</button><button type="submit" class="btn primary">Send link</button></div>
     </form>
   </dialog>
 
   <script src="config.js?v=__V__"></script>
   <script src="vendor/supabase.js?v=__V__"></script>
-  <script src="interview.js?v=__V__"></script>
   <script type="module" src="app.js?v=__V__"></script>
-  <script type="module" src="vision.js?v=__V__"></script>
 </body>
 </html>

@@ -1,0 +1,35 @@
+{
+  "intro": "The brand exists to open doors as well as earn money. Every door it opens should also become content.",
+  "rules": [
+    "Only promote what you'd actually use and can show working",
+    "A sponsored video must still pass the full checklist",
+    "Always mark paid or gifted content clearly",
+    "Show the product doing a real job, never just read an ad",
+    "Say no to anything that conflicts with the anti-slop stance"
+  ],
+  "brandFits": [
+    { "type": "AI assistants and tools", "why": "The core of the content. Natural walkthroughs." },
+    { "type": "Productivity and notes apps", "why": "Where Sam organises their work" },
+    { "type": "Website and app builders", "why": "Sam building something of their own" },
+    { "type": "Automation tools", "why": "Saving hours is a core promise" },
+    { "type": "Laptops, cameras, lighting and desk gear", "why": "Fits the warm desk setup and behind the scenes" },
+    { "type": "Courses and communities", "why": "Sam already pays to learn" }
+  ],
+  "mediaKit": [
+    "Who you are in one line, plus the positioning",
+    "Audience: who Sam is, where they are, what they pay for",
+    "Reach and engagement on each platform",
+    "Best-performing videos",
+    "How sponsors fit: real walkthroughs, not read-outs",
+    "Contact"
+  ],
+  "mediaKitWhen": "Build it once you have consistent engagement, not before. A small engaged audience of builders is worth more to the right brand than a big passive one.",
+  "map": [
+    { "type": "Events and talks", "content": "Behind the scenes, what you learned, who you met" },
+    { "type": "Travel for work", "content": "POV journey content, working from new places" },
+    { "type": "Collaborations", "content": "Joint breakdowns, tests and challenges" },
+    { "type": "Client and build projects", "content": "Case studies with real results" },
+    { "type": "Job and startup opportunities", "content": "The journey, and what it taught you" }
+  ],
+  "mapRule": "Before any opportunity, plan 3 shots: arriving, doing the thing, the result."
+}

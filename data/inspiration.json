@@ -1,0 +1,84 @@
+{
+  "note": "Take the principle, never the content. Study why it works, then do it your way.",
+  "groups": [
+    {
+      "name": "AI creators",
+      "creators": [
+        {
+          "name": "CatGPT",
+          "handle": "askcatgpt",
+          "url": "https://www.instagram.com/askcatgpt/",
+          "who": "Cat Goetze makes AI understandable for a general audience, across Instagram, TikTok and YouTube, with regular brand partnerships.",
+          "take": "Explaining complex AI simply for people who aren't technical, and how naturally sponsors fit into educational content.",
+          "leave": "The broad general-public audience. Your Sam is narrower and wants to build something."
+        },
+        {
+          "name": "Liam Ottley",
+          "handle": "liamottley",
+          "url": "https://www.youtube.com/@LiamOttley",
+          "who": "Founded an AI agency and teaches the AI agency model on YouTube, with a large free community and long, tactical breakdowns.",
+          "take": "Content built on real work: what was actually built and sold. Long, generous, free breakdowns that build trust.",
+          "leave": "The agency-owner audience and money-first framing. Your angle is calmer and broader than \"start an agency\"."
+        },
+        {
+          "name": "Maverick Maltin",
+          "handle": "mav.gpt",
+          "url": "https://www.instagram.com/mav.gpt/",
+          "who": "Daily content on mastering AI tools like ChatGPT and Claude: prompts, tips and resources for productivity.",
+          "take": "Consistency, and practical tips people can use straight away.",
+          "leave": "Quick tips without the full walkthrough. Yours always show the whole thing and the result."
+        },
+        {
+          "name": "AI with Remy",
+          "handle": "aiwithremy",
+          "url": "https://www.instagram.com/aiwithremy/",
+          "who": "Practical AI for solopreneurs and builders, with a newsletter of workflows and tools.",
+          "take": "Very close to your Sam and your anti-slop stance. Study how the practical promise is packaged.",
+          "leave": "Being too similar. Your difference is full on-screen walkthroughs and your own journey."
+        }
+      ]
+    },
+    {
+      "name": "Brand and life",
+      "creators": [
+        {
+          "name": "Daniel Dalen",
+          "handle": "Daniel Dalen",
+          "url": "https://www.youtube.com/results?search_query=Daniel+Dalen",
+          "who": "Built businesses first, then shared his life and work in a calm, personal POV style that stands out from over-produced content.",
+          "take": "The whole feel: warm light, calm breakdowns, high production quality, screen overlays, and a life that is itself the content.",
+          "leave": "His wealth and lifestyle as the hook. Yours is the build, one step ahead."
+        },
+        {
+          "name": "Nick Tarmossin",
+          "handle": "nicktarmo",
+          "url": "https://www.instagram.com/nicktarmo/",
+          "who": "Personal development and intentional living content, while building products for creators.",
+          "take": "How a personal brand opens doors to building real products, and content with meaning behind it.",
+          "leave": "The self-development topic itself. Keep yours about using AI for real things."
+        }
+      ]
+    },
+    {
+      "name": "Other niches",
+      "creators": [
+        {
+          "name": "isabelrdfrd",
+          "handle": "isabelrdfrd",
+          "url": "https://www.instagram.com/isabelrdfrd/",
+          "who": "Couldn't verify publicly. Add your own notes on what you like.",
+          "take": "Fill in: what about their content makes you want to watch?",
+          "leave": "Fill in."
+        },
+        {
+          "name": "mariah_mpls",
+          "handle": "mariah_mpls",
+          "url": "https://www.instagram.com/mariah_mpls/",
+          "who": "Couldn't verify publicly. Add your own notes on what you like.",
+          "take": "Fill in: what about their content makes you want to watch?",
+          "leave": "Fill in."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "note": "Starter posts built from things you've actually done or can test yourself. Every one passes the Sam test.",
+  "posts": [
+    {
+      "id": "p01",
+      "title": "I built a dashboard that reads my job emails and updates itself",
+      "pillar": "Practical breakdowns",
+      "sam": "Side-hustler",
+      "hook": "Every job email I get now sorts itself into this dashboard. I didn't write a line of code.",
+      "show": "The inbox tab, the scheduled task, one email arriving and appearing on the dashboard.",
+      "result": "No more digging through Gmail for interview invites and deadlines.",
+      "today": "Pick one type of email you always lose track of and ask AI to summarise them into one list each morning."
+    },
+    {
+      "id": "p02",
+      "title": "How I built this whole brand dashboard by talking to AI",
+      "pillar": "Practical breakdowns",
+      "sam": "Solo founder",
+      "hook": "This website holds my entire personal brand. I built it in an afternoon, just by describing it.",
+      "show": "The conversation, the first version, the changes, the live site.",
+      "result": "A live brand dashboard, no code written by hand.",
+      "today": "Write one page describing your business or brand, then ask AI to turn it into a simple website."
+    },
+    {
+      "id": "p03",
+      "title": "Turn a messy voice note into a client proposal",
+      "pillar": "Practical breakdowns",
+      "sam": "Freelancer",
+      "hook": "I rambled for 90 seconds and got a proposal I'd actually send.",
+      "show": "Recording the voice note, the prompt with real context, the finished proposal.",
+      "result": "A proposal in minutes instead of an evening.",
+      "today": "Next time a lead comes in, voice-note your thoughts and let AI draft the proposal."
+    },
+    {
+      "id": "p04",
+      "title": "Make AI write like you, not like a robot",
+      "pillar": "Practical breakdowns",
+      "sam": "Freelancer",
+      "hook": "If your AI writing sounds like everyone else's, it's because you never told it who you are.",
+      "show": "Building a short style guide from your own past writing, then before and after.",
+      "result": "Drafts that sound like you on the first go.",
+      "today": "Paste 3 things you've written into AI and ask it to describe your style. Save that and reuse it."
+    },
+    {
+      "id": "p05",
+      "title": "The follow-up system that stops you losing work",
+      "pillar": "Practical breakdowns",
+      "sam": "Tiny business owner",
+      "hook": "Most businesses don't lose customers on price. They just never follow up.",
+      "show": "A simple list of open quotes and enquiries, AI drafting a follow-up for each one.",
+      "result": "Every quote chased without having to think about it.",
+      "today": "List every quote or enquiry from the last month you never chased, and send one follow-up today."
+    },
+    {
+      "id": "p06",
+      "title": "ChatGPT vs Claude vs Gemini: same task, real result",
+      "pillar": "Tested",
+      "sam": "Freelancer",
+      "hook": "I gave three AIs the same real job. One was clearly better.",
+      "show": "Screen blend of all three working on the same task, side by side.",
+      "result": "An honest winner for that task, and why.",
+      "today": "Run your most common task through two different AIs and compare."
+    },
+    {
+      "id": "p07",
+      "title": "I let AI plan my week for 7 days",
+      "pillar": "Tested",
+      "sam": "Side-hustler",
+      "hook": "For one week, AI decided what I worked on. Here's what happened.",
+      "show": "Day-by-day check-ins, the plan vs what actually got done.",
+      "result": "Honest verdict, including what didn't work.",
+      "today": "Give AI your to-do list and your hours tomorrow, and ask it to plan the day."
+    },
+    {
+      "id": "p08",
+      "title": "Stop asking AI for ideas. Give it context.",
+      "pillar": "Slop vs real",
+      "sam": "Solo founder",
+      "hook": "\"Give me 10 content ideas\" is why your AI output is useless.",
+      "show": "The lazy prompt and its result, then the same task with real context.",
+      "result": "Output you'd actually use.",
+      "today": "Before your next prompt, write 3 lines about who it's for and what you want."
+    },
+    {
+      "id": "p09",
+      "title": "5 ways people use AI that waste their time",
+      "pillar": "Slop vs real",
+      "sam": "Side-hustler",
+      "hook": "Most AI use is just a fancier way to procrastinate.",
+      "show": "Each time-waster, then the one use that actually moves work forward.",
+      "result": "A clear line between AI as a toy and AI as a tool.",
+      "today": "Look at your last 5 AI chats. Did any of them save time or make money?"
+    },
+    {
+      "id": "p10",
+      "title": "Starting from zero: my 90-day plan with AI",
+      "pillar": "Journey",
+      "sam": "Side-hustler",
+      "hook": "No degree, no job lined up. Here's my plan for the next 90 days.",
+      "show": "The brand dashboard, the plan, the rules, the scoreboard.",
+      "result": "An honest starting point people can follow along with.",
+      "today": "Write down one 90-day goal and the 3 rules you'll stick to."
+    },
+    {
+      "id": "p11",
+      "title": "Where the time really goes in a job",
+      "pillar": "Journey",
+      "sam": "Tiny business owner",
+      "hook": "I spent years on the work floor. The real time drain wasn't the work. It was everything after it.",
+      "show": "Calm POV story, then how AI handles reports, job sheets and follow-ups now. Keep any past employer details out.",
+      "result": "A story that makes the use case real.",
+      "today": "Time how long your after-work admin takes this week."
+    },
+    {
+      "id": "p12",
+      "title": "My warm desk filming setup",
+      "pillar": "Behind the scenes",
+      "sam": "Solo founder",
+      "hook": "Everything I use to film these videos from my bedroom desk.",
+      "show": "The lamp, the light, the iPhone, the screen blend in the edit.",
+      "result": "People see it's achievable without a studio.",
+      "today": "Turn off your main light, add one warm lamp beside you, and film a test clip."
+    }
+  ]
+}

@@ -1,497 +1,336 @@
-// Jobs Dashboard
-// Tracks job applications (Jobs) and job emails (Inbox).
-// Data lives in Supabase when configured (config.js), otherwise in this browser.
+// Branding dashboard. Everything it shows comes from the JSON files in data/.
+// The checklist's ticks save in this browser only.
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = (u) => (typeof u === "string" && u.startsWith("https://") ? u : null);
+const CHECK_KEY = "branding-checklist-v1";
 
-// ---------- dates (always local, never UTC) ----------
-const pad = (n) => String(n).padStart(2, "0");
-const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const monthOf = (k) => k.slice(0, 7);
-const parse = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
-const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return keyOf(d); };
-const todayKey = () => keyOf(new Date());
-const fmt = (k, opts) => parse(k).toLocaleDateString("en-GB", opts);
-const monthName = (m) => parse(m + "-01").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+const FILES = ["brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels"];
+const VIEWS = ["brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas"];
+const data = {};
+const state = {};
 
-// ---------- state ----------
-const state = {
-  sb: null,
-  user: null,
-  jobs: [],
-  jobsCloud: null,
-  jobFilter: null,
-  jobEdit: null,
-};
+// ---------- your own items: ideas, reels and post progress ----------
+// Saved in this browser, and in Supabase (table brand_items) once signed in.
+const STORE_KEY = "branding-items-v1";
+const sync = { sb: null, user: null };
+let items = loadItems();
 
-// ---------- sync ----------
-function setSync(text, ok) {
-  const s = $("#sync-status");
-  s.textContent = text;
-  s.classList.toggle("ok", !!ok);
+function loadItems() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const byKind = (k) => Object.values(items).filter((i) => i.kind === k && !i.deleted).sort((x, y) => (y.created || "").localeCompare(x.created || ""));
+
+async function putItem(it) {
+  it.updated = new Date().toISOString();
+  items[it.id] = it;
+  saveLocal();
+  if (!sync.sb || !sync.user) return;
+  const { error } = await sync.sb.from("brand_items").upsert({ id: it.id, kind: it.kind, data: it, updated_at: it.updated }, { onConflict: "id" });
+  setSync(error ? "Sync failed, saved here" : "Synced", !error);
 }
-
-async function initSupabase() {
+async function dropItem(id) {
+  delete items[id];
+  saveLocal();
+  if (!sync.sb || !sync.user) return;
+  const { error } = await sync.sb.from("brand_items").delete().eq("id", id);
+  setSync(error ? "Sync failed, saved here" : "Synced", !error);
+}
+async function loadCloud() {
+  const { data: rows, error } = await sync.sb.from("brand_items").select("id, data, updated_at");
+  if (error) { setSync(error.code === "42P01" ? "Run supabase/brand.sql to sync" : "Sync failed, saved here", false); return; }
+  const cloud = {};
+  for (const r of rows) cloud[r.id] = r.data;
+  // anything newer on this device goes up
+  const up = Object.values(items).filter((it) => !cloud[it.id] || (it.updated || "") > (cloud[it.id].updated || ""));
+  if (up.length) {
+    await sync.sb.from("brand_items").upsert(up.map((it) => ({ id: it.id, kind: it.kind, data: it, updated_at: it.updated || new Date().toISOString() })), { onConflict: "id" });
+    for (const it of up) cloud[it.id] = it;
+  }
+  items = cloud;
+  saveLocal();
+  setSync("Synced", true);
+}
+function setSync(text, ok) { const s = $("#sync-status"); s.textContent = text; s.classList.toggle("ok", !!ok); }
+async function initSync() {
   const cfg = window.DASHBOARD_CONFIG || {};
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { setSync("Saved on this device", false); return; }
+  const lib = window.supabase;
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !lib?.createClient) return;
   const btn = $("#sync-btn");
   btn.hidden = false;
-  // supabase-js is bundled in vendor/ so ad blockers and CDNs can't stop it loading.
-  const lib = window.supabase;
-  if (!lib || typeof lib.createClient !== "function") {
-    setSync("Sync unavailable, saved here", false);
-    btn.disabled = true;
-    return;
-  }
-  state.sb = lib.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  const { data } = await state.sb.auth.getSession();
-  await onAuth(data.session);
-  state.sb.auth.onAuthStateChange((_e, session) => { if ((session?.user?.id || null) !== (state.user?.id || null)) onAuth(session); });
-  btn.addEventListener("click", async () => {
-    if (state.user) { await state.sb.auth.signOut(); } else { $("#login-msg").textContent = ""; $("#login").showModal(); }
-  });
-}
-
-async function onAuth(session) {
-  state.user = session?.user || null;
-  const btn = $("#sync-btn");
-  if (state.user) {
-    btn.textContent = "Sign out";
-    setSync("Syncing", false);
-    await loadJobsCloud();
-    loadInbox().then(() => { if (location.hash === "#inbox") renderInbox(); });
-  } else {
-    state.inbox = null;
-    updateInboxCount();
-    btn.textContent = "Sign in to sync";
-    setSync("Saved on this device", false);
-  }
-  render();
-}
-
-function bindLogin() {
-  const dlg = $("#login");
-  $("#login-cancel").addEventListener("click", () => dlg.close());
+  sync.sb = lib.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const onAuth = async (session) => {
+    sync.user = session?.user || null;
+    btn.textContent = sync.user ? "Sign out" : "Sign in to sync";
+    if (sync.user) { setSync("Syncing", false); await loadCloud(); } else setSync("Saved on this device", false);
+    render();
+  };
+  const { data: s } = await sync.sb.auth.getSession();
+  await onAuth(s.session);
+  sync.sb.auth.onAuthStateChange((_e, session) => { if ((session?.user?.id || null) !== (sync.user?.id || null)) onAuth(session); });
+  btn.addEventListener("click", async () => { if (sync.user) await sync.sb.auth.signOut(); else { $("#login-msg").textContent = ""; $("#login").showModal(); } });
+  $("#login-cancel").addEventListener("click", () => $("#login").close());
   $("#login-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    if (!state.sb) return;
-    const email = $("#login-email").value.trim();
     const msg = $("#login-msg");
     msg.textContent = "Sending...";
-    const { error } = await state.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+    const { error } = await sync.sb.auth.signInWithOtp({ email: $("#login-email").value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
     msg.textContent = error ? "Couldn't send the link: " + error.message : "Check your email for the sign-in link.";
   });
 }
 
-// ---------- Inbox: job emails ----------
-// A scheduled task reads Gmail (read-only) and adds a short summary of every job-related
-// email to the Supabase "inbox_items" table. Only the signed-in owner can read them.
-const INBOX_KINDS = ["Interview", "Offer", "Assessment", "Reply", "Rejection", "Confirmation", "Registration", "Other"];
-async function loadInbox() {
-  if (!state.sb || !state.user) { state.inbox = null; return; }
-  const { data, error } = await state.sb.from("inbox_items").select("*").order("received_at", { ascending: false }).limit(300);
-  state.inboxMissing = !!error;
-  state.inbox = error ? [] : data;
-  updateInboxCount();
+const block = (kicker, title, inner) => `<section class="block">${kicker ? `<p class="kicker">${esc(kicker)}</p>` : ""}${title ? `<h2>${esc(title)}</h2>` : ""}${inner}</section>`;
+const list = (items, cls = "dots") => `<ul class="list ${cls}">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+const chips = (items, cls = "") => `<div class="chips">${items.map((i) => `<span class="chip ${cls}">${esc(i)}</span>`).join("")}</div>`;
+const card = (tag, title, body) => `<div class="card">${tag ? `<span class="tag">${esc(tag)}</span>` : ""}${title ? `<h3>${esc(title)}</h3>` : ""}${body}</div>`;
+
+// ---------- Brand ----------
+function renderBrand() {
+  const b = data.brand;
+  return [
+    block("The contrarian view", b.contrarian.headline, `
+      <p class="big">${esc(b.contrarian.body)}</p>
+      <div class="grid g2" style="margin-top:28px">${b.contrarian.lines.map((l) => card("", "", `<p class="big" style="font-size:20px;margin:0">${esc(l)}</p>`)).join("")}</div>`),
+    block("What I believe", "Five beliefs behind every video", `<div class="grid g3">${b.beliefs.map((x) => card("", x.title, `<p class="muted">${esc(x.text)}</p>`)).join("")}</div>`),
+    block("Positioning", "What I'm against, what I'm for", `<div class="grid g2">
+      ${card("Against", "", list(b.against, "x"))}
+      ${card("For", "", list(b.for))}
+    </div>`),
+    block("Tone of voice", "How I sound", `
+      <div class="grid g3">${b.voice.traits.map((t) => card("", t.name, `<p class="muted">${esc(t.text)}</p>`)).join("")}</div>
+      <div class="grid g2" style="margin-top:16px">
+        ${card("Say", "", chips(b.voice.use))}
+        ${card("Never say", "", chips(b.voice.avoid, "no"))}
+      </div>`),
+    block("Visual identity", "Colours", `<div class="swatches">${b.visual.palette.map((p) => `
+      <div class="swatch"><i style="background:${esc(p.hex)}"></i><div><b>${esc(p.name)}</b><code>${esc(p.hex)}</code><p class="muted small" style="margin:6px 0 0">${esc(p.use)}</p></div></div>`).join("")}</div>`),
+    block("", "Type", `<div class="grid g2">${b.visual.type.map((t) => card(t.role, t.font, `<p class="muted">${esc(t.note)}</p>`)).join("")}</div>`),
+    block("The look", "Warm, calm, real", `<div class="grid g3">${b.visual.look.map((l) => card("", l.title, `<p class="muted">${esc(l.text)}</p>`)).join("")}</div>`),
+  ].join("");
 }
-function updateInboxCount() {
-  const n = (state.inbox || []).filter((i) => !i.done).length;
-  const el = $("#inbox-count");
-  if (!el) return;
-  el.hidden = !n;
-  el.textContent = n;
+
+// ---------- ICP ----------
+function renderIcp() {
+  const c = data.icp;
+  return [
+    block("Who I'm talking to", c.name, `
+      <p class="big">${esc(c.oneLiner)}</p>
+      <div class="grid g3" style="margin-top:26px">${c.profile.map((p) => card(p.label, "", `<p style="margin:0">${esc(p.value)}</p>`)).join("")}</div>`),
+    block("Four types of Sam", "Every video speaks to at least one", `<div class="grid g2">${c.segments.map((s) => card("", s.name, `<p class="muted">${esc(s.goal)}</p><p class="small" style="margin:0"><span class="hl">Example:</span> ${esc(s.example)}</p>`)).join("")}</div>`),
+    block("Inside their head", "Pains and desires", `<div class="grid g2">
+      ${card("Pains", "", list(c.pains, "x"))}
+      ${card("Desires", "", list(c.desires))}
+    </div>`),
+    block("Objections", "What they think, and how I answer", `<div class="grid g2">${c.objections.map((o) => card("", `"${o.q}"`, `<p class="muted" style="margin:0">${esc(o.a)}</p>`)).join("")}</div>`),
+    block("Their world", "", `<div class="grid g3">
+      ${card("Where they are", "", list(c.whereTheyAre))}
+      ${card("What they already pay for", "", list(c.alreadyPaysFor))}
+      ${card("Their words", "", list(c.theirWords))}
+    </div>`),
+    block("Not Sam", "Who I'm not making content for", `<div class="grid g2">${card("", "", list(c.notSam, "x"))}${card("The Sam test", "", `<p class="big" style="font-size:22px;margin:0">${esc(c.test)}</p>`)}</div>`),
+  ].join("");
 }
-async function setInboxDone(item, done) {
-  item.done = done;
-  updateInboxCount();
-  renderInbox();
-  const { error } = await state.sb.from("inbox_items").update({ done }).eq("id", item.id);
-  setSync(error ? "Couldn't save, try again" : "Synced", !error);
+
+// ---------- Content ----------
+const PILLAR_COLOURS = ["#e0a458", "#f3c27a", "#c8742f", "#8c7f72", "#5a4636"];
+function renderContent() {
+  const c = data.content;
+  const bar = `<div class="bar">${c.pillars.map((p, i) => `<span title="${esc(p.name)} ${p.share}%" style="width:${p.share}%;background:${PILLAR_COLOURS[i % PILLAR_COLOURS.length]}"></span>`).join("")}</div>`;
+  return [
+    block("Content pillars", "What I post, and how often", `${bar}
+      <div class="grid g3">${c.pillars.map((p, i) => card("", "", `<p class="pct" style="color:${PILLAR_COLOURS[i % PILLAR_COLOURS.length]}">${p.share}%</p><h3>${esc(p.name)}</h3><p class="muted">${esc(p.purpose)}</p>${list(p.examples)}`)).join("")}</div>
+      <p class="muted" style="margin-top:18px">${esc(c.weeklyMix)}</p>`),
+    block("Formats", "Short, long and LinkedIn", `<div class="grid g3">${c.formats.map((f) => card(f.where, f.name, `<p class="hl small">${esc(f.length)}</p><p class="muted" style="margin:0">${esc(f.shape)}</p>`)).join("")}</div>
+      <p class="muted" style="margin-top:18px">${esc(c.repurpose)}</p>`),
+    block("Anatomy of a breakdown", "Every educational video follows this", `<div class="steps">${c.anatomy.map((a) => card("", a.step, `<p class="muted" style="margin:0">${esc(a.text)}</p>`)).join("")}</div>`),
+    block("Where the content is going", "From the desk to real life", `<div class="grid g3">${c.evolution.map((e) => card(e.stage, e.name, `<p class="muted" style="margin:0">${esc(e.text)}</p>`)).join("")}</div>`),
+  ].join("");
 }
-// Apple Mail opens a specific email from its Message-ID header: message://%3C<id>%3E
-const mailLink = (id) => {
-  if (typeof id !== "string") return null;
-  const clean = id.trim().replace(/^<|>$/g, "");
-  return /^[^\s<>]+@[^\s<>]+$/.test(clean) ? `message://%3C${encodeURIComponent(clean)}%3E` : null;
-};
-function inboxRow(i) {
-  const when = i.received_at ? new Date(i.received_at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "";
-  const kind = INBOX_KINDS.includes(i.kind) ? i.kind : "Other";
-  return `<li class="inbox-item ${i.done ? "done" : ""}">
-    <div class="job-main">
-      <div class="job-t"><strong>${esc(i.company || i.sender || "Unknown sender")}</strong> <span class="pill ik-${kind.toLowerCase()}">${esc(kind)}</span> <span class="muted small">${esc(when)}</span></div>
-      <div class="job-r">${esc(i.subject || "")}</div>
-      ${i.summary ? `<div class="small job-n">${esc(i.summary)}</div>` : ""}
-      ${i.action ? `<div class="small inbox-action">To do: ${esc(i.action)}${i.due ? ` · by ${esc(dShort(i.due))}` : ""}</div>` : ""}
+
+// ---------- Checklist ----------
+function loadChecks() { try { return JSON.parse(localStorage.getItem(CHECK_KEY)) || { piece: "", ticks: {} }; } catch { return { piece: "", ticks: {} }; } }
+function saveChecks(s) { try { localStorage.setItem(CHECK_KEY, JSON.stringify(s)); } catch { /* storage unavailable */ } }
+
+function renderChecklist() {
+  const s = loadChecks();
+  const groups = data.checklist.groups;
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const ticked = Object.values(s.ticks).filter(Boolean).length;
+  return block("Before anything goes out", "The checklist", `
+    <div class="check-top">
+      <input class="input" id="piece" placeholder="Which piece of content is this for?" value="${esc(s.piece)}">
+      <span class="progress"><span class="hl" id="ticked">${ticked}</span> / ${total}</span>
+      <button class="btn" id="reset">Start a new piece</button>
     </div>
-    <div class="job-side">
-      ${mailLink(i.message_id) ? `<a class="btn btn-sm" href="${esc(mailLink(i.message_id))}">Open in Mail</a>${safeUrl(i.link) ? `<a class="small muted gmail-link" href="${esc(i.link)}" target="_blank" rel="noopener">Gmail</a>` : ""}`
-        : safeUrl(i.link) ? `<a class="btn btn-sm" href="${esc(i.link)}" target="_blank" rel="noopener">Open in Gmail</a>` : ""}
-      <button class="btn btn-sm ${i.done ? "" : "primary"}" data-done="${esc(i.id)}">${i.done ? "Undo" : "Done"}</button>
-    </div>
-  </li>`;
+    <div class="grid g2">${groups.map((g, gi) => card("", g.name, `<div class="checks">${g.items.map((it, ii) => {
+      const id = `${gi}-${ii}`;
+      return `<label><input type="checkbox" data-id="${id}" ${s.ticks[id] ? "checked" : ""}><span>${esc(it)}</span></label>`;
+    }).join("")}</div>`)).join("")}</div>
+    <p class="done-note" id="done-note" ${ticked === total ? "" : "hidden"}>Every box ticked. It's ready to post.</p>`);
 }
-// Generic emails: application received, talent sign-up confirmed, and anything else that needs nothing from you.
-const isGenericInbox = (i) => ["Confirmation", "Registration"].includes(i.kind) || (!INBOX_KINDS.includes(i.kind) || i.kind === "Other") && !i.action;
-const INBOX_HIDE_KEY = "content-dashboard-inbox-hide-generic-v1";
-async function renderInbox() {
-  const el = $("#view-inbox");
-  if (!state.sb || !state.user) {
-    el.innerHTML = `<div class="li-head news-head"><div><h2>Inbox</h2><p class="muted">Every job email in one place: replies, interviews, assessments, confirmations and talent sign-ups.</p></div></div>
-      <p class="notice">Sign in (top right) to see your inbox. Your emails are private to your account and never stored in the website's code.</p>`;
-    return;
-  }
-  if (state.inbox == null) { el.innerHTML = `<p class="muted">Loading your inbox...</p>`; await loadInbox(); }
-  const filter = state.inboxFilter || "New";
-  if (state.inboxHideGeneric == null) { try { state.inboxHideGeneric = localStorage.getItem(INBOX_HIDE_KEY) === "1"; } catch { state.inboxHideGeneric = false; } }
-  const all = state.inbox || [];
-  const hiddenCount = all.filter((i) => isGenericInbox(i) && !i.done).length;
-  const items = state.inboxHideGeneric ? all.filter((i) => !isGenericInbox(i)) : all;
-  const shown = items.filter((i) => filter === "All" ? true : filter === "New" ? !i.done : !i.done && i.action);
-  const toAct = items.filter((i) => !i.done && i.action).length;
-  el.innerHTML = `
-    <div class="li-head news-head">
-      <div><h2>Inbox</h2><p class="muted">Every job email in one place: replies, interviews, assessments, confirmations and talent sign-ups. Checked in Gmail three times a day.</p></div>
-      <button class="btn" id="inbox-refresh">Refresh</button>
-    </div>
-    ${state.inboxMissing ? `<p class="notice">The inbox table isn't set up yet. Run <code>supabase/inbox.sql</code> in Supabase once, plus the private setup line.</p>` : ""}
-    <div class="pager job-filter">${["New", "To do", "All"].map((f) => `<button class="btn btn-sm ${f === filter ? "sel" : ""}" data-ifilter="${f}">${f}${f === "To do" ? ` (${toAct})` : f === "New" ? ` (${items.filter((i) => !i.done).length})` : ""}</button>`).join("")}
-      <label class="switch small"><input type="checkbox" id="inbox-hide-generic" ${state.inboxHideGeneric ? "checked" : ""}><span class="switch-track"></span>Hide confirmations and sign-ups${state.inboxHideGeneric && hiddenCount ? ` (${hiddenCount} hidden)` : ""}</label></div>
-    ${shown.length ? `<ul class="jobs">${shown.map(inboxRow).join("")}</ul>` : `<div class="blankslate"><h3>${items.length ? "All caught up" : "Nothing here yet"}</h3><p class="muted">${items.length ? "New job emails will show up here." : "Job emails appear after the next Gmail check."}</p></div>`}`;
-  el.querySelectorAll("[data-ifilter]").forEach((b) => b.addEventListener("click", () => { state.inboxFilter = b.dataset.ifilter; renderInbox(); }));
-  el.querySelectorAll("[data-done]").forEach((b) => b.addEventListener("click", () => {
-    const it = items.find((i) => i.id === b.dataset.done);
-    if (it) setInboxDone(it, !it.done);
+
+function bindChecklist() {
+  const total = data.checklist.groups.reduce((n, g) => n + g.items.length, 0);
+  const update = () => {
+    const s = loadChecks();
+    const n = Object.values(s.ticks).filter(Boolean).length;
+    $("#ticked").textContent = n;
+    $("#done-note").hidden = n !== total;
+  };
+  document.querySelectorAll(".checks input").forEach((el) => el.addEventListener("change", () => {
+    const s = loadChecks();
+    s.ticks[el.dataset.id] = el.checked;
+    saveChecks(s);
+    update();
   }));
-  $("#inbox-hide-generic").addEventListener("change", (e) => { state.inboxHideGeneric = e.target.checked; try { localStorage.setItem(INBOX_HIDE_KEY, e.target.checked ? "1" : "0"); } catch { /* storage unavailable */ } renderInbox(); });
-  $("#inbox-refresh").addEventListener("click", async () => { state.inbox = null; renderInbox(); });
+  $("#piece").addEventListener("input", (e) => { const s = loadChecks(); s.piece = e.target.value; saveChecks(s); });
+  $("#reset").addEventListener("click", () => { saveChecks({ piece: "", ticks: {} }); render(); });
 }
 
-// ---------- Jobs: application tracker ----------
-// Saved on this device, and synced to the Supabase "applications" table when signed in.
-const JOBS_KEY = "content-dashboard-jobs-v1";
-const JOB_STATUSES = ["To apply", "Applied", "Interview", "Offer", "Rejected"];
-const JOB_KINDS = ["Startup", "Apprenticeship", "Internship", "Job"];
-const FOLLOW_UP_DAYS = 7;
-
-function loadJobs() {
-  try { const j = JSON.parse(localStorage.getItem(JOBS_KEY)); return Array.isArray(j) ? j : []; } catch { return []; }
-}
-function saveJobsLocal() {
-  try { localStorage.setItem(JOBS_KEY, JSON.stringify(state.jobs)); } catch { /* storage unavailable */ }
-}
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-
-async function pushJob(job) {
-  if (!state.sb || !state.user || state.jobsCloud === false) return;
-  const { error } = await state.sb.from("applications").upsert(
-    { id: job.id, user_id: state.user.id, data: job, updated_at: new Date().toISOString() }, { onConflict: "id" });
-  setSync(error ? "Sync failed, saved here" : "Synced", !error);
-}
-async function dropJob(id) {
-  if (!state.sb || !state.user || state.jobsCloud === false) return;
-  const { error } = await state.sb.from("applications").delete().eq("id", id);
-  setSync(error ? "Sync failed, saved here" : "Synced", !error);
+// ---------- Inspiration ----------
+function renderInspiration() {
+  const d = data.inspiration;
+  return renderReels() + block("Creators that inspire me", "Learn the principle, never copy the content", `<p class="muted">${esc(d.note)}</p>`) +
+    d.groups.map((g) => block("", g.name, `<div class="grid g2">${g.creators.map((c) => {
+      const url = safeUrl(c.url);
+      return card(c.handle, c.name, `<p class="muted">${esc(c.who)}</p>
+        <p class="small"><span class="hl">Take:</span> ${esc(c.take)}</p>
+        <p class="small"><span class="hl">Leave:</span> ${esc(c.leave)}</p>
+        ${url ? `<a class="small" href="${esc(url)}" target="_blank" rel="noopener">Open</a>` : ""}`);
+    }).join("")}</div>`)).join("");
 }
 
-async function loadJobsCloud() {
-  const { data, error } = await state.sb.from("applications").select("id, data");
-  if (error) { state.jobsCloud = false; return; } // table not created yet: keep working on this device
-  state.jobsCloud = true;
-  const byId = new Map(data.map((r) => [r.id, r.data]));
-  const toPush = [];
-  for (const j of state.jobs) {
-    const c = byId.get(j.id);
-    if (!c || (j.updated || "") > (c.updated || "")) { byId.set(j.id, j); toPush.push(j); }
-  }
-  state.jobs = [...byId.values()];
-  saveJobsLocal();
-  for (const j of toPush) await pushJob(j);
+// ---------- Reels ----------
+function reelCode(url) {
+  const m = String(url || "").match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|reels|p|tv)\/([\w-]+)/i);
+  return m ? m[1] : null;
 }
-
-function upsertJob(job) {
-  job.updated = new Date().toISOString();
-  const i = state.jobs.findIndex((j) => j.id === job.id);
-  if (i >= 0) state.jobs[i] = job; else state.jobs.push(job);
-  saveJobsLocal();
-  pushJob(job);
+function allCreators() { return data.inspiration.groups.flatMap((g) => g.creators); }
+function reelCard(r, mine) {
+  const code = reelCode(r.url);
+  if (!code) return "";
+  return `<div class="card reel">
+    <iframe loading="lazy" src="https://www.instagram.com/reel/${esc(code)}/embed/" allowtransparency="true" allow="encrypted-media" title="Reel from ${esc(r.creator || "Instagram")}"></iframe>
+    ${r.note ? `<p class="reel-note">${esc(r.note)}</p>` : ""}
+    <div class="reel-foot"><span class="tag" style="margin:0">${esc(r.creator || "Instagram")}</span>
+      <span class="acts"><a class="btn sm" href="https://www.instagram.com/reel/${esc(code)}/" target="_blank" rel="noopener">Open</a>${mine ? `<button class="btn sm" data-del="${esc(r.id)}">Remove</button>` : ""}</span></div>
+  </div>`;
 }
-function removeJob(id) {
-  state.jobs = state.jobs.filter((j) => j.id !== id);
-  saveJobsLocal();
-  dropJob(id);
-}
-function setStatus(job, status) {
-  job.status = status;
-  if (status === "Applied" && !job.applied) {
-    job.applied = todayKey();
-    if (!job.followUp) job.followUp = addDays(job.applied, FOLLOW_UP_DAYS);
-  }
-  upsertJob(job);
-}
-
-const dShort = (k) => (k ? fmt(k, { day: "numeric", month: "short" }) : "");
-const daysTo = (k) => Math.round((parse(k) - parse(todayKey())) / 86400000);
-
-function attentionItems() {
-  const out = [];
-  for (const j of state.jobs) {
-    if (j.status === "To apply" && j.deadline && daysTo(j.deadline) <= 21 && daysTo(j.deadline) >= 0)
-      out.push({ j, when: j.deadline, text: `Apply by ${dShort(j.deadline)} (${daysTo(j.deadline)} days)` });
-    if (j.status === "Applied" && j.followUp && daysTo(j.followUp) <= 0)
-      out.push({ j, when: j.followUp, text: `Follow up (due ${dShort(j.followUp)})` });
-    if (j.status === "Interview" && j.interview && daysTo(j.interview) >= 0 && daysTo(j.interview) <= 7)
-      out.push({ j, when: j.interview, text: `Interview ${dShort(j.interview)}` });
-  }
-  return out.sort((a, b) => a.when.localeCompare(b.when));
-}
-
-// Job leads: adverts researched for you, refreshed twice a week by a scheduled task.
-async function loadLeads() {
-  if (state.leads) return;
-  try {
-    const r = await fetch("data/job-leads.json", { cache: "no-cache" });
-    state.leads = r.ok ? await r.json() : { leads: [] };
-  } catch { state.leads = { leads: [] }; }
-}
-const norm = (u) => (u || "").replace(/[?#].*$/, "").replace(/\/$/, "").toLowerCase();
-const tracked = (l) => state.jobs.some((j) => norm(j.url) === norm(l.url) || (j.company === l.company && j.role === l.role));
-
-const openLeads = () => (state.leads?.leads || []).filter((l) => (!l.deadline || daysTo(l.deadline) >= 0) && !tracked(l) && !(state.hiddenLeads || []).includes(norm(l.url)));
-const comingLeads = () => (state.leads?.coming || []).filter((l) => !tracked(l) && !(state.hiddenLeads || []).includes(norm(l.url)));
-const watchLeads = () => (state.leads?.watch || []).filter((l) => !tracked(l) && !(state.hiddenLeads || []).includes(norm(l.url)));
-
-// Sorting and filtering for job leads. chance and fit are 1 to 5 estimates set with each lead.
-const LEAD_SORTS = [["soon", "Closing soonest"], ["chance", "Best chance first"], ["fit", "Best fit first"], ["pay", "Highest pay"]];
-const isLondon = (l) => /london|\b(EC|WC)\d|\b(E|N|NW|SE|SW|W)\d{1,2}\b/i.test(l.location || "") && !/^remote/i.test(l.location || "");
-const leadPay = (l) => { const m = String(l.pay || "").replace(/,/g, "").match(/£(\d+)/g); return m ? Math.max(...m.map((x) => Number(x.slice(1)))) : 0; };
-const LEAD_TYPES = [["all", "All"], ["startup", "Startups"], ["job", "Jobs"], ["internship", "Internships"]];
-const leadType = (l) => /intern|programme/i.test(l.kind || "") ? "internship" : /startup/i.test(l.kind || "") ? "startup" : "job";
-const leadTypeSel = () => { const t = (state.leadFilter || {}).type; return LEAD_TYPES.some(([v]) => v === t) ? t : "all"; };
-function shapeLeads(arr) {
-  const f = state.leadFilter || {};
-  let rows = arr.map((l, i) => [l, i]);
-  if (leadTypeSel() !== "all") rows = rows.filter(([l]) => leadType(l) === leadTypeSel());
-  if (f.place === "london") rows = rows.filter(([l]) => isLondon(l));
-  if (f.place === "outside") rows = rows.filter(([l]) => !isLondon(l));
-  const s = f.sort || "soon";
-  const by = {
-    soon: (a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"),
-    chance: (a, b) => (b.chance || 0) - (a.chance || 0) || (b.fit || 0) - (a.fit || 0),
-    fit: (a, b) => (b.fit || 0) - (a.fit || 0) || (b.chance || 0) - (a.chance || 0),
-    pay: (a, b) => leadPay(b) - leadPay(a),
-  }[s];
-  return rows.sort(([a], [b]) => by(a, b));
-}
-const dots = (n) => "●".repeat(n || 0) + "○".repeat(5 - (n || 0));
-
-function leadsPanel() {
-  if (!state.leadFilter) { try { state.leadFilter = JSON.parse(localStorage.getItem("content-dashboard-lead-filter-v1") || "{}"); } catch { state.leadFilter = {}; } }
-  const all = (state.leads?.leads || []).filter((l) => !l.deadline || daysTo(l.deadline) >= 0);
-  const soon = state.leads?.coming || [];
-  const firms = state.leads?.watch || [];
-  if (!all.length && !soon.length && !firms.length) return "";
-  const tab = ["coming", "watch"].includes(state.leadsTab) ? state.leadsTab : "open";
-  const fresh = openLeads();
-  const later = comingLeads();
-  const watch = watchLeads();
-  const item = (l, i, key) => `<li class="lead">
-    <div class="job-main">
-      <div class="job-t"><a href="${esc(safeUrl(l.url) || "#")}" target="_blank" rel="noopener">${esc(l.company)}</a> <span class="pill">${esc(l.kind)}</span></div>
-      <div class="job-r">${esc(l.role)}</div>
-      ${l.chance || l.fit ? `<div class="small lead-score"><span title="My estimate of your chance of getting it">Chance <b>${dots(l.chance)}</b></span><span title="How close it is to your interests in tech, data and AI">Fit <b>${dots(l.fit)}</b></span></div>` : ""}
-      <div class="small muted">${[l.location, l.pay, l.opens ? `Opens ${l.opens}` : "", l.deadline ? `Closes ${dShort(l.deadline)} (${daysTo(l.deadline)} day${daysTo(l.deadline) === 1 ? "" : "s"})` : ""].filter(Boolean).map(esc).join(" · ")}</div>
-      ${l.why ? `<div class="small job-n">${esc(l.why)}</div>` : ""}
-      ${l.when ? `<div class="small muted">Usually hires: ${esc(l.when)}</div>` : ""}
-      ${l.checked ? `<div class="small lead-check">${CHECK} ${esc(l.checked)}</div>` : ""}
+function renderReels() {
+  const creators = allCreators();
+  const filter = state.reelFilter || "All";
+  const shared = (data.reels.reels || []).map((r) => ({ ...r, shared: true }));
+  const mine = byKind("reel");
+  const all = [...mine, ...shared].filter((r) => filter === "All" || r.creator === filter);
+  const names = ["All", ...creators.map((c) => c.handle)];
+  return block("Reels to study", "Watch here, not in the feed", `
+    <div class="card idea-form">
+      <p class="muted small" style="margin:0">On Instagram, tap the paper plane on a reel, then Copy link, and paste it here.</p>
+      <div class="form-row">
+        <input class="input" id="reel-url" placeholder="https://www.instagram.com/reel/...">
+        <select class="input" id="reel-creator">${creators.map((c) => `<option>${esc(c.handle)}</option>`).join("")}<option>Other</option></select>
+      </div>
+      <div class="form-row"><input class="input" id="reel-note" placeholder="What's worth stealing from it? (optional)"><button class="btn primary" id="reel-add">Save reel</button></div>
+      <p class="small" id="reel-msg" style="margin:0;color:var(--ember)"></p>
     </div>
-    <div class="job-side"><button class="btn btn-sm primary" data-${key}="${i}">${key === "lead" ? "Add to tracker" : "Track it"}</button><button class="btn btn-sm" data-hide-${key}="${i}">Not for me</button></div>
-  </li>`;
-  const list = tab === "open" ? fresh : tab === "coming" ? later : watch;
-  const key = tab === "open" ? "lead" : tab === "coming" ? "soon" : "watch";
-  const empty = tab === "open" ? "You've added or hidden every lead. New ones arrive twice a week." : tab === "coming" ? "Nothing coming up right now. The refresh adds schemes here before they open." : "No companies on the watch list right now.";
-  return `<details class="card leads" ${state.leadsOpen === false ? "" : "open"}>
-    <summary><strong>Job leads</strong> <span class="muted small">${fresh.length} open · ${later.length} coming up · ${watch.length} to watch · updated ${esc(state.leads.updated ? dShort(state.leads.updated) : "")}</span></summary>
-    <div class="pager lead-tabs"><button class="btn btn-sm ${tab === "open" ? "sel" : ""}" data-ltab="open">Open now (${fresh.length})</button><button class="btn btn-sm ${tab === "coming" ? "sel" : ""}" data-ltab="coming">Coming up (${later.length})</button><button class="btn btn-sm ${tab === "watch" ? "sel" : ""}" data-ltab="watch">Companies to watch (${watch.length})</button></div>
-    ${tab === "watch" ? `<p class="muted small">No open advert right now, but these firms regularly take on people without a degree. Get on their talent lists so you hear first.</p>` : ""}
-    <div class="lead-controls">
-      <label class="small">Sort <select id="lead-sort">${LEAD_SORTS.map(([v, n]) => `<option value="${v}" ${((state.leadFilter || {}).sort || "soon") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      <div class="pager">${LEAD_TYPES.map(([v, n]) => `<button class="btn btn-sm ${leadTypeSel() === v ? "sel" : ""}" data-ltype="${v}">${n}</button>`).join("")}</div>
-      <div class="pager">${[["all", "Anywhere"], ["london", "London"], ["outside", "Outside London"]].map(([v, n]) => `<button class="btn btn-sm ${((state.leadFilter || {}).place || "all") === v ? "sel" : ""}" data-lplace="${v}">${n}</button>`).join("")}</div>
-    </div>
-    ${(() => { const shown = shapeLeads(list); return shown.length ? `<ul class="jobs">${shown.map(([l, i]) => item(l, i, key)).join("")}</ul>` : `<p class="muted small">${list.length ? "Nothing matches these filters." : empty}</p>`; })()}
-  </details>`;
+    <div class="filters" style="margin-top:22px">${names.map((n) => `<button class="btn sm ${n === filter ? "sel" : ""}" data-rf="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    ${all.length ? `<div class="reels">${all.map((r) => reelCard(r, !r.shared)).join("")}</div>` : `<p class="muted">No reels saved${filter === "All" ? "" : " for " + esc(filter)} yet. Paste one above.</p>`}`);
 }
-
-function jobForm(j) {
-  const v = (f) => esc(j?.[f] || "");
-  const opts = (list, cur) => list.map((o) => `<option ${o === cur ? "selected" : ""}>${esc(o)}</option>`).join("");
-  return `<form class="card job-form" id="job-form">
-    <h3>${j ? "Edit application" : "Add application"}</h3>
-    <div class="jf-grid">
-      <label>Company<input name="company" required value="${v("company")}"></label>
-      <label>Role<input name="role" required value="${v("role")}"></label>
-      <label>Type<select name="kind">${opts(JOB_KINDS, j?.kind || "Startup")}</select></label>
-      <label>Status<select name="status">${opts(JOB_STATUSES, j?.status || "To apply")}</select></label>
-      <label class="wide">Link<input name="url" type="url" placeholder="https://" value="${v("url")}"></label>
-      <label>Deadline<input name="deadline" type="date" value="${v("deadline")}"></label>
-      <label>Applied on<input name="applied" type="date" value="${v("applied")}"></label>
-      <label>Follow up on<input name="followUp" type="date" value="${v("followUp")}"></label>
-      <label>Interview on<input name="interview" type="date" value="${v("interview")}"></label>
-      <label>Salary<input name="salary" placeholder="e.g. £28k" value="${v("salary")}"></label>
-      <label>Contact<input name="contact" placeholder="Name or email" value="${v("contact")}"></label>
-      <label class="wide">Notes<textarea name="notes" rows="3">${v("notes")}</textarea></label>
-    </div>
-    <div class="row">
-      <button type="button" class="btn ghost" id="job-cancel">Cancel</button>
-      <button type="submit" class="btn primary">${j ? "Save" : "Add"}</button>
-    </div>
-  </form>`;
-}
-
-function jobRow(j) {
-  const url = safeUrl(j.url);
-  const dates = [
-    j.deadline && j.status === "To apply" ? `Deadline ${dShort(j.deadline)}` : "",
-    j.applied ? `Applied ${dShort(j.applied)}` : "",
-    j.followUp && j.status === "Applied" ? `Follow up ${dShort(j.followUp)}` : "",
-    j.interview ? `Interview ${dShort(j.interview)}` : "",
-    j.salary ? esc(j.salary) : "",
-  ].filter(Boolean).join(" · ");
-  return `<li class="job" data-id="${esc(j.id)}">
-    <div class="job-main">
-      <div class="job-t">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(j.company)}</a>` : esc(j.company)} <span class="pill">${esc(j.kind)}</span></div>
-      <div class="job-r">${esc(j.role)}</div>
-      ${dates ? `<div class="small muted">${dates}</div>` : ""}
-      ${j.contact ? `<div class="small muted">Contact: ${esc(j.contact)}</div>` : ""}
-      ${j.notes ? `<div class="small job-n">${esc(j.notes)}</div>` : ""}
-    </div>
-    <div class="job-side">
-      <select class="job-status st-${esc(j.status.replace(/\s/g, "-").toLowerCase())}" data-status aria-label="Status">${JOB_STATUSES.map((s) => `<option ${s === j.status ? "selected" : ""}>${s}</option>`).join("")}</select>
-      <div class="job-btns"><button class="btn btn-sm" data-edit>Edit</button><button class="btn btn-sm danger" data-del>Delete</button></div>
-    </div>
-  </li>`;
-}
-
-function renderJobs() {
-  const el = $("#view-jobs");
-  const filter = state.jobFilter || "Active";
-  const count = (s) => state.jobs.filter((j) => j.status === s).length;
-  const active = (j) => j.status !== "Rejected";
-  const shown = state.jobs
-    .filter((j) => filter === "All" ? true : filter === "Active" ? active(j) : j.status === filter)
-    .sort((a, b) => JOB_STATUSES.indexOf(a.status) - JOB_STATUSES.indexOf(b.status) || (b.updated || "").localeCompare(a.updated || ""));
-  const attn = attentionItems();
-  const editing = state.jobEdit === "new" ? null : state.jobs.find((j) => j.id === state.jobEdit);
-  if (!state.jobsTab) { try { state.jobsTab = localStorage.getItem("content-dashboard-jobs-tab-v1") || "pipeline"; } catch { state.jobsTab = "pipeline"; } }
-  const jt = ["leads", "interview"].includes(state.jobsTab) ? state.jobsTab : "pipeline";
-  const leadCount = openLeads().length;
-  const pipeCount = state.jobs.filter(active).length;
-  el.innerHTML = `
-    <div class="li-head news-head">
-      <div><h2>Job applications</h2><p class="muted">Every role you're going for, what's due, and who to chase.</p></div>
-      <button class="btn primary" id="job-add">Add application</button>
-    </div>
-    <div class="pager jobs-tabs" role="tablist">
-      <button class="btn ${jt === "pipeline" ? "sel" : ""}" role="tab" aria-selected="${jt === "pipeline"}" data-jtab="pipeline">Pipeline <span class="muted small">${pipeCount}</span></button>
-      <button class="btn ${jt === "leads" ? "sel" : ""}" role="tab" aria-selected="${jt === "leads"}" data-jtab="leads">Job leads <span class="muted small">${leadCount}</span></button>
-      <button class="btn ${jt === "interview" ? "sel" : ""}" role="tab" aria-selected="${jt === "interview"}" data-jtab="interview">Interview trainer</button>
-    </div>
-    ${state.jobsCloud === false && state.user ? `<p class="notice">Applications are only saved on this device until the jobs table is added in Supabase. Run <code>supabase/applications.sql</code> once to sync them.</p>` : ""}
-    ${state.jobEdit ? jobForm(editing) : ""}
-    ${jt === "interview" ? `<div id="iv-trainer"></div>` : jt === "leads" ? (leadsPanel() || `<div class="blankslate"><h3>No job leads right now</h3><p class="muted">New ones arrive twice a week.</p></div>`) : `
-    <div class="stats job-stats">
-      <div class="stat"><span class="stat-n">${count("To apply")}</span><span class="stat-l">To apply</span></div>
-      <div class="stat"><span class="stat-n">${count("Applied")}</span><span class="stat-l">Applied</span></div>
-      <div class="stat"><span class="stat-n">${count("Interview")}</span><span class="stat-l">Interviews</span></div>
-      <div class="stat"><span class="stat-n">${count("Offer")}</span><span class="stat-l">Offers</span></div>
-    </div>
-    ${attn.length ? `<div class="card attn"><h3>Needs attention</h3><ul>${attn.map((a) => `<li><strong>${esc(a.j.company)}</strong> <span class="muted">${esc(a.j.role)}</span><br><span class="small">${esc(a.text)}</span></li>`).join("")}</ul></div>` : ""}
-    <div class="pager job-filter">${["Active", ...JOB_STATUSES, "All"].map((f) => `<button class="btn btn-sm ${f === filter ? "sel" : ""}" data-filter="${f}">${f}</button>`).join("")}</div>
-    ${shown.length ? `<ul class="jobs">${shown.map(jobRow).join("")}</ul>` : `<div class="blankslate">
-      <h3>${state.jobs.length ? "Nothing here" : "No applications yet"}</h3>
-      <p class="muted">${state.jobs.length ? "Try another filter." : "Add one yourself, or add one from the Job leads tab."}</p>
-    </div>`}`}`;
-
-  if (jt === "interview" && window.InterviewTrainer) window.InterviewTrainer.mount(el.querySelector("#iv-trainer"));
-  const fresh = openLeads();
-  const later = comingLeads();
-  const watch = watchLeads();
-  const hide = (l) => {
-    state.hiddenLeads = [...(state.hiddenLeads || []), norm(l.url)];
-    try { localStorage.setItem("content-dashboard-hidden-leads-v1", JSON.stringify(state.hiddenLeads)); } catch { /* storage unavailable */ }
-    renderJobs();
-  };
-  const track = (l) => {
-    upsertJob({ id: newId(), status: "To apply", company: l.company, role: l.role, kind: JOB_KINDS.includes(l.kind) ? l.kind : "Job", url: l.url, deadline: l.deadline || "", salary: l.pay || "", notes: [l.opens ? `Opens ${l.opens}` : "", l.when ? `Usually hires ${l.when}` : "", l.location, l.why, l.checked].filter(Boolean).join(". ") });
-    renderJobs();
-  };
-  el.querySelectorAll("[data-jtab]").forEach((b) => b.addEventListener("click", () => { state.jobsTab = b.dataset.jtab; try { localStorage.setItem("content-dashboard-jobs-tab-v1", state.jobsTab); } catch { /* storage unavailable */ } renderJobs(); }));
-  el.querySelector(".leads")?.addEventListener("toggle", (e) => { state.leadsOpen = e.target.open; });
-  const setLF = (k, v) => { state.leadFilter = { ...(state.leadFilter || {}), [k]: v }; try { localStorage.setItem("content-dashboard-lead-filter-v1", JSON.stringify(state.leadFilter)); } catch { /* storage unavailable */ } renderJobs(); };
-  el.querySelector("#lead-sort")?.addEventListener("change", (e) => setLF("sort", e.target.value));
-  el.querySelectorAll("[data-ltype]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); setLF("type", b.dataset.ltype); }));
-  el.querySelectorAll("[data-lplace]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); setLF("place", b.dataset.lplace); }));
-  el.querySelectorAll("[data-ltab]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); state.leadsTab = b.dataset.ltab; renderJobs(); }));
-  el.querySelectorAll("[data-lead]").forEach((b) => b.addEventListener("click", () => track(fresh[Number(b.dataset.lead)])));
-  el.querySelectorAll("[data-soon]").forEach((b) => b.addEventListener("click", () => track(later[Number(b.dataset.soon)])));
-  el.querySelectorAll("[data-hide-lead]").forEach((b) => b.addEventListener("click", () => hide(fresh[Number(b.dataset.hideLead)])));
-  el.querySelectorAll("[data-hide-soon]").forEach((b) => b.addEventListener("click", () => hide(later[Number(b.dataset.hideSoon)])));
-  el.querySelectorAll("[data-watch]").forEach((b) => b.addEventListener("click", () => track(watch[Number(b.dataset.watch)])));
-  el.querySelectorAll("[data-hide-watch]").forEach((b) => b.addEventListener("click", () => hide(watch[Number(b.dataset.hideWatch)])));
-  $("#job-add").addEventListener("click", () => { state.jobEdit = "new"; renderJobs(); $("#job-form input")?.focus(); });
-  el.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => { state.jobFilter = b.dataset.filter; renderJobs(); }));
-  const form = $("#job-form");
-  if (form) {
-    $("#job-cancel").addEventListener("click", () => { state.jobEdit = null; renderJobs(); });
-    form.addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      const f = Object.fromEntries(new FormData(form).entries());
-      for (const k of Object.keys(f)) f[k] = f[k].trim();
-      const job = { ...(editing || { id: newId() }), ...f };
-      if (job.status === "Applied" && !job.applied) job.applied = todayKey();
-      if (job.applied && !job.followUp && job.status === "Applied") job.followUp = addDays(job.applied, FOLLOW_UP_DAYS);
-      upsertJob(job);
-      state.jobEdit = null;
-      renderJobs();
-    });
-  }
-  el.querySelectorAll(".job").forEach((li) => {
-    const job = state.jobs.find((j) => j.id === li.dataset.id);
-    li.querySelector("[data-status]").addEventListener("change", (e) => { setStatus(job, e.target.value); renderJobs(); });
-    li.querySelector("[data-edit]").addEventListener("click", () => { state.jobEdit = job.id; renderJobs(); window.scrollTo(0, 0); });
-    li.querySelector("[data-del]").addEventListener("click", (e) => {
-      const b = e.currentTarget;
-      if (b.dataset.confirm) { removeJob(job.id); renderJobs(); return; }
-      b.dataset.confirm = "1"; b.textContent = "Confirm delete";
-      setTimeout(() => { if (b.isConnected) { delete b.dataset.confirm; b.textContent = "Delete"; } }, 3000);
-    });
+function bindReels() {
+  $("#reel-add")?.addEventListener("click", async () => {
+    const url = $("#reel-url").value.trim();
+    if (!reelCode(url)) { $("#reel-msg").textContent = "That doesn't look like an Instagram reel or post link."; return; }
+    await putItem({ id: "reel-" + uid(), kind: "reel", url, creator: $("#reel-creator").value, note: $("#reel-note").value.trim(), created: new Date().toISOString() });
+    render();
   });
+  document.querySelectorAll("[data-rf]").forEach((b) => b.addEventListener("click", () => { state.reelFilter = b.dataset.rf; render(); }));
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => { await dropItem(b.dataset.del); render(); }));
+}
+
+// ---------- Opportunities ----------
+function renderOpportunities() {
+  const o = data.opportunities;
+  return [
+    block("Opportunities", "Doors, not just money", `<p class="big">${esc(o.intro)}</p>`),
+    block("Brand deals", "Rules for sponsored content", `<div class="grid g2">${card("Rules", "", list(o.rules))}${card("Media kit, when it's time", "", `${list(o.mediaKit)}<p class="muted small" style="margin-top:12px">${esc(o.mediaKitWhen)}</p>`)}</div>`),
+    block("", "Brands that fit", `<div class="grid g3">${o.brandFits.map((b) => card("", b.type, `<p class="muted" style="margin:0">${esc(b.why)}</p>`)).join("")}</div>`),
+    block("Opportunity map", "Every door is also content", `<div class="grid g3">${o.map.map((m) => card("", m.type, `<p class="muted" style="margin:0">${esc(m.content)}</p>`)).join("")}</div>
+      <p class="hl" style="margin-top:18px">${esc(o.mapRule)}</p>`),
+  ].join("");
+}
+
+// ---------- Ideas ----------
+const STATUSES = ["To make", "Filmed", "Posted"];
+function renderIdeas() {
+  const pillars = data.content.pillars.map((p) => p.name);
+  const mine = byKind("idea");
+  const pf = state.postFilter || "All";
+  const posts = data.ideas.posts.filter((p) => pf === "All" || p.pillar === pf);
+  const statusOf = (id) => items["status-" + id]?.status || "To make";
+  const mineHtml = mine.length ? `<div class="mine">${mine.map((i) => `
+    <div class="card ${i.done ? "done" : ""}"><div><p>${esc(i.text)}</p><p class="meta">${esc(i.pillar || "No pillar")} · ${esc(new Date(i.created).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</p></div>
+      <span class="acts"><button class="btn sm" data-done="${esc(i.id)}">${i.done ? "Undo" : "Made it"}</button><button class="btn sm" data-del="${esc(i.id)}">Delete</button></span></div>`).join("")}</div>`
+    : `<p class="muted" style="margin-top:16px">Nothing yet. Ideas you type here stay until you delete them.</p>`;
+  return block("Your head", "My ideas", `
+    <div class="card idea-form">
+      <textarea class="input" id="idea-text" placeholder="Type an idea the moment it hits you..."></textarea>
+      <div class="form-row"><select class="input" id="idea-pillar"><option value="">Pillar (optional)</option>${pillars.map((p) => `<option>${esc(p)}</option>`).join("")}</select><button class="btn primary" id="idea-add">Save idea</button></div>
+    </div>${mineHtml}`) +
+  block("Ready to make", "Post ideas", `<p class="muted">${esc(data.ideas.note)}</p>
+    <div class="filters">${["All", ...pillars].map((n) => `<button class="btn sm ${n === pf ? "sel" : ""}" data-pf="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="grid g2">${posts.map((p) => card(p.pillar + " · " + p.sam, p.title, `<div class="post"><dl>
+      <dt>Hook</dt><dd>${esc(p.hook)}</dd><dt>Show</dt><dd>${esc(p.show)}</dd><dt>Result</dt><dd>${esc(p.result)}</dd><dt>Today</dt><dd>${esc(p.today)}</dd></dl>
+      <div class="status">${STATUSES.map((s) => `<button class="btn sm ${statusOf(p.id) === s ? "sel" : ""}" data-post="${esc(p.id)}" data-status="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`)).join("")}</div>`);
+}
+function bindIdeas() {
+  $("#idea-add").addEventListener("click", async () => {
+    const text = $("#idea-text").value.trim();
+    if (!text) return;
+    await putItem({ id: "idea-" + uid(), kind: "idea", text, pillar: $("#idea-pillar").value, done: false, created: new Date().toISOString() });
+    render();
+  });
+  document.querySelectorAll("[data-done]").forEach((b) => b.addEventListener("click", async () => { const it = items[b.dataset.done]; if (it) { it.done = !it.done; await putItem(it); render(); } }));
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => { await dropItem(b.dataset.del); render(); }));
+  document.querySelectorAll("[data-pf]").forEach((b) => b.addEventListener("click", () => { state.postFilter = b.dataset.pf; render(); }));
+  document.querySelectorAll("[data-post]").forEach((b) => b.addEventListener("click", async () => {
+    await putItem({ id: "status-" + b.dataset.post, kind: "status", status: b.dataset.status, created: new Date().toISOString() });
+    render();
+  }));
 }
 
 // ---------- routing ----------
+const RENDER = { brand: renderBrand, icp: renderIcp, content: renderContent, checklist: renderChecklist, inspiration: renderInspiration, opportunities: renderOpportunities, ideas: renderIdeas };
+
 function render() {
-  const app = location.hash.slice(1) === "inbox" ? "inbox" : "jobs";
-  document.querySelectorAll(".apps a").forEach((a) => {
-    const on = a.dataset.app === app;
+  const h = location.hash.slice(1);
+  const view = VIEWS.includes(h) ? h : "brand";
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    const on = a.dataset.view === view;
     a.classList.toggle("on", on);
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  $("#view-inbox").hidden = app !== "inbox";
-  $("#view-jobs").hidden = app !== "jobs";
-  if (app === "inbox") { renderInbox(); return; }
-  renderJobs();
-  if (!state.leads) loadLeads().then(() => { if (location.hash.slice(1) !== "inbox") renderJobs(); });
+  const main = $("#main");
+  main.innerHTML = `<div class="view">${RENDER[view]()}</div>`;
+  if (view === "checklist") bindChecklist();
+  if (view === "ideas") bindIdeas();
+  if (view === "inspiration") bindReels();
 }
 
-// ---------- start ----------
 (async () => {
-  state.jobs = loadJobs();
-  try { state.hiddenLeads = JSON.parse(localStorage.getItem("content-dashboard-hidden-leads-v1")) || []; } catch { state.hiddenLeads = []; }
-  bindLogin();
+  try {
+    await Promise.all(FILES.map(async (f) => {
+      const r = await fetch(`data/${f}.json`, { cache: "no-cache" });
+      if (!r.ok) throw new Error(`Couldn't load data/${f}.json`);
+      data[f] = await r.json();
+    }));
+  } catch (err) {
+    $("#main").innerHTML = `<p class="muted">${esc(err.message)}</p>`;
+    return;
+  }
+  $("#hero-title").textContent = data.brand.positioning;
+  $("#hero-sub").textContent = data.brand.subline;
   window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
   render();
-  initSupabase();
+  initSync();
 })();

@@ -1,0 +1,29 @@
+{
+  "pillars": [
+    { "name": "Practical breakdowns", "share": 50, "purpose": "Education, saves, trust. The core of the brand and the most sponsor-friendly.", "examples": ["How to set up X, step by step", "The exact workflow I use for Y", "Turn Z into a system in 20 minutes"] },
+    { "name": "Journey", "share": 20, "purpose": "Personal connection. Building, opportunities, travel and what happens along the way.", "examples": ["Week 4 of building a business with AI", "I got invited to X, here's what happened", "What I'd do differently"] },
+    { "name": "Tested", "share": 15, "purpose": "Proof and curiosity. Real tests with real results, good and bad.", "examples": ["I let AI run my admin for a week", "3 AIs, same task, here's the winner", "I tried the viral tool so you don't have to"] },
+    { "name": "Slop vs real", "share": 10, "purpose": "Positioning and shares. The contrarian view, backed by examples.", "examples": ["Everyone uses AI for this. Use it for this instead.", "This viral AI tip is useless. Here's why.", "AI isn't making you better. Here's the test."] },
+    { "name": "Behind the scenes", "share": 5, "purpose": "Relatability. The desk, the setup, the bad days.", "examples": ["My filming setup", "How I plan a week of content", "The day it all went wrong"] }
+  ],
+  "weeklyMix": "Out of 7 posts: 3 or 4 breakdowns, 1 or 2 journey, 1 tested, and 1 slop vs real or behind the scenes.",
+  "formats": [
+    { "name": "Short form", "where": "Instagram, TikTok, YouTube Shorts", "length": "60 to 120 seconds", "shape": "Hook, the problem, the walkthrough on screen, the result, what Sam does today." },
+    { "name": "Long form", "where": "YouTube", "length": "10 to 25 minutes", "shape": "A full build or walkthrough from start to finish, or a calm POV story of a real week. Each one gets cut into 3 to 5 shorts." },
+    { "name": "LinkedIn", "where": "LinkedIn", "length": "Text posts and document carousels", "shape": "The same idea written for the professional side of Sam: what it means for their work, one action, what I'm testing next." }
+  ],
+  "anatomy": [
+    { "step": "Hook", "text": "The result or the problem in the first 2 seconds. Show it on screen if you can." },
+    { "step": "Why it matters", "text": "One line on why Sam should care. Their pain, their words." },
+    { "step": "The walkthrough", "text": "Screen blend. Every step visible. Nothing skipped." },
+    { "step": "The result", "text": "What it actually did: time saved, money made, the thing built." },
+    { "step": "Do it today", "text": "One action Sam can take right now. Not a menu of options." },
+    { "step": "Close", "text": "A question or a reason to follow for the next part." }
+  ],
+  "evolution": [
+    { "stage": "Now", "name": "Talking head plus screen blend", "text": "Warm desk setup, laptop screen layered over the shot. Already immersive, no life events needed." },
+    { "stage": "Next", "name": "POV and B-roll of real work", "text": "Calm POV-style shots of actually doing the work: the desk, the coffee, the build, the result." },
+    { "stage": "Then", "name": "Immersive life content", "text": "Travel, events, client work and opportunities, filmed as they happen. Every opportunity becomes content." }
+  ],
+  "repurpose": "One long video becomes 3 to 5 shorts, 2 LinkedIn posts and one document carousel."
+}

@@ -1,0 +1,41 @@
+{
+  "groups": [
+    { "name": "Real", "items": [
+      "Shows a real use case, not news or theory",
+      "Shows a real result: time saved, money made or something built",
+      "I've actually tested this myself"
+    ]},
+    { "name": "Sam", "items": [
+      "Speaks directly to Sam (or one of the four types)",
+      "Sam could do this this week",
+      "Ends with one clear action, not a list of options"
+    ]},
+    { "name": "Brand", "items": [
+      "Fits one pillar",
+      "Calm, direct, honest tone",
+      "No hype words from the avoid list",
+      "Passes the slop test: not something anyone could post"
+    ]},
+    { "name": "Proof", "items": [
+      "Every claim and number has a real source",
+      "Says what didn't work, where relevant",
+      "No promises of results I can't back up"
+    ]},
+    { "name": "Craft", "items": [
+      "Hook lands in the first 2 seconds",
+      "The screen is visible and readable for every step",
+      "Warm lighting and grade, on brand",
+      "Captions on, key words highlighted",
+      "Every dead pause cut"
+    ]},
+    { "name": "Sponsor-safe", "items": [
+      "Paid or gifted content clearly marked as an ad",
+      "No bashing other brands or tools",
+      "Clean language a brand would be happy next to"
+    ]},
+    { "name": "Repurpose", "items": [
+      "Cut for short form if it's long form",
+      "A LinkedIn version written"
+    ]}
+  ]
+}

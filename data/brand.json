@@ -1,0 +1,69 @@
+{
+  "positioning": "Practical AI that actually does something.",
+  "subline": "No slop. No hype. Real use cases, shown step by step, for people building something of their own.",
+  "contrarian": {
+    "headline": "AI isn't making most people better.",
+    "body": "It's making them lazier, louder and busier. More slop, more noise, more \"10 tools you need\". Meanwhile a small group is using it for real work, quietly saving hours and making money. I want to be in that group, and I show you exactly how to join it.",
+    "lines": [
+      "Most people use AI to feel productive. I show you how to be productive.",
+      "Stop learning about AI. Start using it for something that pays.",
+      "No slop. No hype. Just AI that actually does something.",
+      "If it doesn't save time, make money or move you forward, it's a toy."
+    ]
+  },
+  "beliefs": [
+    { "title": "Use beats news", "text": "Knowing what came out this week is worth nothing. Knowing how to use one tool well is worth a lot." },
+    { "title": "Show, don't claim", "text": "Every idea gets shown on screen, step by step, with the real result. If I can't show it, I don't post it." },
+    { "title": "One step ahead, not above", "text": "I'm 22 with no degree. I test things on my own life and work first, then share what actually worked." },
+    { "title": "AI should make you sharper", "text": "Use it to do more of the work that matters, not to stop thinking." },
+    { "title": "Real over polished", "text": "Calm, honest and specific beats loud, hyped and vague. Every time." }
+  ],
+  "against": [
+    "AI slop and generic AI-made posts",
+    "Hype headlines and \"this changes everything\"",
+    "Tool lists with no walkthrough",
+    "Using AI for pointless things",
+    "Guru energy and fake expertise"
+  ],
+  "for": [
+    "Real use cases with a result you can see",
+    "Full walkthroughs you can follow today",
+    "Honest tests, including what didn't work",
+    "AI that saves time, makes money or builds something",
+    "Learning in public, one step ahead"
+  ],
+  "voice": {
+    "traits": [
+      { "name": "Calm", "text": "Never shouty. Slow enough to follow, never slow enough to skip." },
+      { "name": "Direct", "text": "Get to the point. Say what it does and how to do it." },
+      { "name": "Honest", "text": "Say what didn't work and what it costs. Admit what I don't know." },
+      { "name": "Warm", "text": "Talk to one person, like a friend who's a few steps ahead." },
+      { "name": "Specific", "text": "Real numbers, real tools, real steps. Never vague." }
+    ],
+    "use": ["Here's exactly how", "I tested this", "This saved me", "Do this today", "Here's what didn't work", "Real result", "Step by step"],
+    "avoid": ["Game-changer", "Insane", "Crazy", "You NEED this", "Secret hack", "10x your life", "This changes everything", "Before it's too late", "Em dashes in captions"]
+  },
+  "visual": {
+    "palette": [
+      { "name": "Espresso", "hex": "#14100C", "use": "Backgrounds, shadows, the dark room" },
+      { "name": "Walnut", "hex": "#2A1F17", "use": "Panels, cards, graphic backgrounds" },
+      { "name": "Tungsten", "hex": "#F3C27A", "use": "Highlights, key words in captions" },
+      { "name": "Amber", "hex": "#E0A458", "use": "Main accent, buttons, arrows" },
+      { "name": "Ember", "hex": "#C8742F", "use": "Rare emphasis, warnings" },
+      { "name": "Cream", "hex": "#EFE6D8", "use": "Text and captions" },
+      { "name": "Smoke", "hex": "#8C7F72", "use": "Secondary text, labels" }
+    ],
+    "type": [
+      { "role": "Titles and thumbnails", "font": "Fraunces (serif)", "note": "Elegant, warm, a bit editorial. Use sparingly and large." },
+      { "role": "Captions and on-screen text", "font": "Inter (sans)", "note": "Clean and readable. Cream text, key words in Tungsten." }
+    ],
+    "look": [
+      { "title": "Lighting", "text": "One soft warm key light from the side, around 3000K to 3200K. A practical lamp glowing in the background. Let the rest of the room fall into shadow." },
+      { "title": "Grade", "text": "Warm midtones, soft highlights, gently lifted blacks, a touch of grain. Never orange, never teal." },
+      { "title": "Screen blend", "text": "Show the laptop screen layered over the shot so people see exactly what's happening in real time. Crop tight to the part that matters." },
+      { "title": "Frame", "text": "Desk, lamp, plants, books, laptop. Calm and tidy. Nothing distracting behind you." },
+      { "title": "Sound", "text": "Calm ambient or lo-fi under the voice, low in the mix. Voice always first." },
+      { "title": "Pace", "text": "Calm delivery, but no dead air. Cut every pause that doesn't add something." }
+    ]
+  }
+}
