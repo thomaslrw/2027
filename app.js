@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["foryou", "scenes", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const FILES = ["foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
 const MAIN = ["today", "content", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
@@ -566,7 +566,7 @@ function render() {
   $$("[data-del]").forEach((b) => b.addEventListener("click", async () => { await dropItem(b.dataset.del); render(); }));
 }
 
-// light follows the pointer across glass, with a slight 3D tilt on cards
+// light follows the pointer across glass
 function initLight() {
   let raf = 0;
   document.addEventListener("pointermove", (e) => {
@@ -579,40 +579,18 @@ function initLight() {
         el.style.setProperty("--mx", `${e.clientX - r.left}px`);
         el.style.setProperty("--my", `${e.clientY - r.top}px`);
       });
-      const c = e.target.closest?.(".card");
-      $$(".card[style*='--rx']").forEach((el) => { if (el !== c) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); } });
-      if (c && matchMedia("(hover: hover)").matches) {
-        const r = c.getBoundingClientRect();
-        c.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 4}deg`);
-        c.style.setProperty("--rx", `${-((e.clientY - r.top) / r.height - 0.5) * 4}deg`);
-      }
     });
   }, { passive: true });
 }
 
 // background lights drift at different speeds as you scroll, and lean slightly towards the pointer
-// one city a day, picked by date so it changes at midnight
-function initScene() {
-  const list = data.scenes.scenes;
-  const n = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
-  const sc = list[n % list.length];
-  const img = $("#scene-img");
-  img.srcset = `img/scenes/${sc.id}-900.jpg 900w, img/scenes/${sc.id}-1920.jpg 1920w`;
-  img.sizes = "100vw";
-  img.src = `img/scenes/${sc.id}-1920.jpg`;
-  img.onload = () => $("#scene").classList.add("ready");
-  $("#scene-cap").textContent = sc.caption;
-}
-
 function initParallax() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const blobs = [...document.querySelectorAll(".blob")];
-  const scene = $("#scene");
   let px = 0, py = 0, raf = 0;
-  const draw = () => { raf = 0; const y = scrollY; scene.style.transform = `translate3d(${-px * 14}px, ${-Math.min(y * 0.06, 120) - py * 10}px, 0)`; blobs.forEach((b) => { const d = +b.dataset.depth; b.style.transform = `translate3d(${px * d * 60}px, ${-y * d + py * d * 40}px, 0)`; }); };
+  const draw = () => { raf = 0; const y = scrollY; blobs.forEach((b) => { const d = +b.dataset.depth; b.style.transform = `translate3d(0, ${-y * d}px, 0)`; }); };
   const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener("scroll", ask, { passive: true });
-  addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; ask(); }, { passive: true });
   draw();
 }
 
@@ -651,7 +629,6 @@ function initMenu() {
   }
   initMenu();
   initLight();
-  initScene();
   initParallax();
   window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
   render();
