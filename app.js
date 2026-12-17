@@ -1297,17 +1297,18 @@ function initSearch() {
 }
 
 function initMenu() {
-  const closeAll = () => $$(".more").forEach((m) => { m.querySelector(".menu").hidden = true; m.querySelector(".more-btn").setAttribute("aria-expanded", "false"); });
+  const closeAll = () => { $$(".menu").forEach((m) => { m.hidden = true; }); $$(".more-btn").forEach((b) => b.setAttribute("aria-expanded", "false")); };
   $$(".more").forEach((m) => {
     const btn = m.querySelector(".more-btn"), menu = m.querySelector(".menu");
+    document.body.appendChild(menu); // out of the glass nav, so it positions against the window
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const open = !menu.hidden;
       closeAll();
       if (open) return;
       const r = btn.getBoundingClientRect();
-      menu.style.top = `${r.bottom}px`;
-      menu.style.left = `${Math.min(r.left, innerWidth - 260)}px`;
+      menu.style.top = `${r.bottom + 8}px`;
+      menu.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - 125, innerWidth - 258))}px`;
       menu.hidden = false;
       btn.setAttribute("aria-expanded", "true");
     });
