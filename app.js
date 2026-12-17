@@ -6,8 +6,8 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const safeUrl = (u) => (typeof u === "string" && u.startsWith("https://") ? u : null);
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels"];
-const VIEWS = ["brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas"];
+const FILES = ["brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "income"];
+const VIEWS = ["brand", "income", "icp", "content", "checklist", "inspiration", "opportunities", "ideas"];
 const data = {};
 const state = {};
 
@@ -299,8 +299,54 @@ function bindIdeas() {
   }));
 }
 
+// ---------- Income ----------
+function renderIncome() {
+  const d = data.income;
+  const statusOf = (id) => items["income-" + id]?.status || d.statuses[0];
+  const log = byKind("earning");
+  const now = new Date();
+  const thisMonth = log.filter((e) => { const t = new Date(e.date); return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear(); });
+  const sum = (arr) => arr.reduce((n, e) => n + (Number(e.amount) || 0), 0);
+  const gbp = (n) => "£" + n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+  const stages = ["Now", "Next", "Later"];
+  return block("Income", "Every way the brand earns", `<p class="big">${esc(d.intro)}</p>`) +
+    block("Tracker", "What's come in", `
+      <div class="grid g3">
+        ${card("This month", "", `<p class="pct" style="margin:0">${gbp(sum(thisMonth))}</p>`)}
+        ${card("All time", "", `<p class="pct" style="margin:0">${gbp(sum(log))}</p>`)}
+        ${card("Streams earning", "", `<p class="pct" style="margin:0">${d.streams.filter((s) => statusOf(s.id) === "Earning").length} / ${d.streams.length}</p>`)}
+      </div>
+      <div class="card idea-form" style="margin-top:16px">
+        <div class="form-row">
+          <input class="input" id="earn-amount" type="number" min="0" step="0.01" placeholder="Amount (£)" style="flex:0 1 160px">
+          <select class="input" id="earn-stream">${d.streams.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select>
+          <input class="input" id="earn-note" placeholder="What was it for? (optional)">
+          <button class="btn primary" id="earn-add">Add</button>
+        </div>
+      </div>
+      ${log.length ? `<div class="mine">${log.slice(0, 12).map((e) => `<div class="card"><div><p><span class="hl">${gbp(Number(e.amount) || 0)}</span> · ${esc(d.streams.find((s) => s.id === e.stream)?.name || "Other")}</p><p class="meta">${esc(e.note || "")} ${e.note ? "· " : ""}${esc(new Date(e.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}</p></div><span class="acts"><button class="btn sm" data-del="${esc(e.id)}">Delete</button></span></div>`).join("")}</div>` : `<p class="muted" style="margin-top:14px">Nothing logged yet. The first one's the best one.</p>`}`) +
+    stages.map((st) => block(st, st === "Now" ? "Start here" : st === "Next" ? "Unlocks with proof and audience" : "Builds over time", `<div class="grid g2">${d.streams.filter((s) => s.stage === st).map((s) => card(s.speed, s.name, `
+      <p class="muted">${esc(s.what)}</p>
+      <p class="small"><span class="hl">Why you:</span> ${esc(s.fit)}</p>
+      <ul class="list dots small">${s.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="status" style="margin-top:12px">${d.statuses.map((x) => `<button class="btn sm ${statusOf(s.id) === x ? "sel" : ""}" data-income="${esc(s.id)}" data-status="${esc(x)}">${esc(x)}</button>`).join("")}</div>`)).join("")}</div>`)).join("");
+}
+function bindIncome() {
+  $("#earn-add").addEventListener("click", async () => {
+    const amount = parseFloat($("#earn-amount").value);
+    if (!(amount > 0)) return;
+    await putItem({ id: "earn-" + uid(), kind: "earning", amount, stream: $("#earn-stream").value, note: $("#earn-note").value.trim(), date: new Date().toISOString(), created: new Date().toISOString() });
+    render();
+  });
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => { await dropItem(b.dataset.del); render(); }));
+  document.querySelectorAll("[data-income]").forEach((b) => b.addEventListener("click", async () => {
+    await putItem({ id: "income-" + b.dataset.income, kind: "status", status: b.dataset.status, created: new Date().toISOString() });
+    render();
+  }));
+}
+
 // ---------- routing ----------
-const RENDER = { brand: renderBrand, icp: renderIcp, content: renderContent, checklist: renderChecklist, inspiration: renderInspiration, opportunities: renderOpportunities, ideas: renderIdeas };
+const RENDER = { brand: renderBrand, income: renderIncome, icp: renderIcp, content: renderContent, checklist: renderChecklist, inspiration: renderInspiration, opportunities: renderOpportunities, ideas: renderIdeas };
 
 function render() {
   const h = location.hash.slice(1);
@@ -314,6 +360,7 @@ function render() {
   main.innerHTML = `<div class="view">${RENDER[view]()}</div>`;
   if (view === "checklist") bindChecklist();
   if (view === "ideas") bindIdeas();
+  if (view === "income") bindIncome();
   if (view === "inspiration") bindReels();
 }
 

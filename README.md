@@ -1,12 +1,13 @@
 # 2027
 
-Thomas Whitehead's brand dashboard: the positioning and contrarian view, the ICP, the content system, a pre-publish checklist, inspiration, opportunities and (soon) post ideas.
+Thomas Whitehead's all-in dashboard for 2027: the positioning and contrarian view, the ICP, the content system, a pre-publish checklist, inspiration, opportunities and (soon) post ideas.
 
 It's a static site hosted free on GitHub Pages, styled to feel warm and calm: dark espresso, lamp-light glow and film grain.
 
 ## Sections
 
 - **Brand:** the contrarian view, beliefs, what I'm against and for, tone of voice, colours, type and the look of the videos.
+- **Income:** every way the brand can earn (UGC, freelance, affiliate, brand deals, service, products, YouTube), each with first steps and a status, plus a simple income log.
 - **ICP:** Sam, the person every video is for: the four types, pains, desires, objections, where they are and the Sam test.
 - **Content:** pillars and how often each appears, formats, the anatomy of a breakdown video, and where the content is going.
 - **Checklist:** tick every box before a piece goes out. Ticks save in this browser.
@@ -32,6 +33,3 @@ Your own ideas, saved reels and post progress save in the browser. To sync them 
 2. In **Authentication > URL Configuration**, add this site's address (e.g. `https://thomaslrw.github.io/2027/`) under **Redirect URLs**.
 3. On the dashboard, press **Sign in to sync** and use the magic link.
 
-## Jobs
-
-The job search lives at `jobs/`, behind the **Jobs** button in the top bar, so the main dashboard stays about content and income. It has the application pipeline, job leads (`data/job-leads.json`, refreshed by a scheduled task following `JOBS.md` and `tools/scan_boards.py`), the interview trainer, and the job emails inbox. It uses the same Supabase project and sign-in as the main dashboard. Its tables are set up by `supabase/applications.sql`, `supabase/inbox.sql` and `supabase/tracker_auto.sql`.

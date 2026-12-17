@@ -1,0 +1,97 @@
+{
+  "intro": "Every way the brand can earn, from fastest to slowest. Start with the ones marked Now. The rest unlock as the audience and proof grow.",
+  "streams": [
+    {
+      "id": "ugc",
+      "name": "UGC videos for brands",
+      "stage": "Now",
+      "speed": "Fastest to first £",
+      "what": "Short videos brands pay for and use in their own ads and social posts. They pay for the video, not your audience, so you can start with zero followers.",
+      "fit": "You're comfortable on camera, you edit with AI, and your warm, calm look stands out from typical UGC. AI tools and apps are a natural fit.",
+      "steps": [
+        "Make 3 sample videos for tools or products you already use",
+        "Put them on one simple portfolio page",
+        "List yourself on UGC marketplaces",
+        "Pitch AI tools and apps directly with a sample made for them"
+      ]
+    },
+    {
+      "id": "freelance",
+      "name": "Freelance AI video and motion graphics",
+      "stage": "Now",
+      "speed": "Fast",
+      "what": "Paid video, motion graphics and landing pages for businesses that find you on freelance marketplaces. Clients come to you, no cold calling.",
+      "fit": "Uses skills you already have from building UserClimb's videos and your own sites.",
+      "steps": [
+        "Set up one profile with 3 strong samples",
+        "Offer one clear package, such as a 30-second product explainer",
+        "Turn every job into a breakdown video (with the client's permission)"
+      ]
+    },
+    {
+      "id": "affiliate",
+      "name": "Affiliate links",
+      "stage": "Now",
+      "speed": "Slow but starts small",
+      "what": "A share of the sale when someone signs up to a tool through your link.",
+      "fit": "Every breakdown already shows tools in use. Only link ones you genuinely use.",
+      "steps": [
+        "Join the affiliate programmes of the tools in your videos",
+        "Add the links to your bio page and video descriptions",
+        "Always say it's an affiliate link"
+      ]
+    },
+    {
+      "id": "brand-deals",
+      "name": "Brand deals",
+      "stage": "Next",
+      "speed": "Once the audience is engaged",
+      "what": "Brands pay you to feature their product in your own content, in front of your audience.",
+      "fit": "Breakdowns are naturally sponsor-friendly: the product does a real job on screen.",
+      "steps": [
+        "Post consistently until engagement is steady",
+        "Build the media kit (see Opportunities)",
+        "Pitch the tools you already feature"
+      ]
+    },
+    {
+      "id": "service",
+      "name": "Done-for-you AI service",
+      "stage": "Next",
+      "speed": "Medium, high value",
+      "what": "A monthly retainer setting up AI for small businesses. The debate's pick: recovering lost revenue for detailing studios, expanding to car dealers.",
+      "fit": "4 years inside a detailing business, plus every breakdown you post is proof.",
+      "steps": [
+        "Let content warm people up first",
+        "Offer one free audit to a warm contact for a case study",
+        "Turn the result into content"
+      ]
+    },
+    {
+      "id": "products",
+      "name": "Digital products",
+      "stage": "Later",
+      "speed": "Slow to build, scales well",
+      "what": "Templates, prompt packs and playbooks built from your most popular breakdowns.",
+      "fit": "Only once you know which videos people save and ask about most.",
+      "steps": [
+        "Watch which breakdowns get the most saves and questions",
+        "Package the best one as a simple template",
+        "Offer it to your audience first"
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube long form",
+      "stage": "Later",
+      "speed": "Slowest",
+      "what": "Ad revenue and sponsorships from long walkthroughs.",
+      "fit": "Long form is part of the content plan anyway. Income follows the library.",
+      "steps": [
+        "Publish one long walkthrough a month",
+        "Cut each into shorts that point back to it"
+      ]
+    }
+  ],
+  "statuses": ["Not started", "In progress", "Earning"]
+}
