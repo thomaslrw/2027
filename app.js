@@ -10,14 +10,21 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
-const MAIN = ["content", "opportunities", "inspiration", "news", "analytics"];
+const FILES = ["life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const MAIN = ["today", "content", "opportunities", "inspiration", "news", "analytics"];
+const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
-const VIEWS = [...MAIN, ...FOUND];
+const VIEWS = [...MAIN, ...LIFE, ...FOUND];
 const data = {};
 const state = {};
 
 const HERO = {
+  today: ["", "", ""],
+  vision: ["Life · Vision", "Why I'm <em>doing this</em>.", "Come back here when doubt hits or you drift off track."],
+  goals: ["Life · Goals", "2027, <em>on purpose</em>.", "Where the year is going, quarter by quarter."],
+  habits: ["Life · Habits", "Small things, <em>every day</em>.", "The daily checklist, tracked over time."],
+  training: ["Life · Training", "Show up and <em>lift</em>.", "Seven days, starting Monday."],
+  review: ["Life · Weekly review", "What <em>worked</em> this week?", "Five minutes every Sunday. Honest answers only."],
   content: ["Content · Daily", "Three posts a day. <em>Real work</em>, shown working.", "Today's short-form ideas, the ideas in your head, and the bank to pull from."],
   opportunities: ["Opportunities", "Open <em>doors</em>, not just deals.", "UGC, brand deals, collabs and the people worth knowing. Content first, outreach light."],
   inspiration: ["Inspiration", "Study what <em>works</em>. Never copy it.", "Top posts from the creators you follow, ranked by views, plus reels you've saved."],
@@ -340,20 +347,198 @@ function bindChecklist() {
   $("#reset").addEventListener("click", () => { saveChecks({ piece: "", ticks: {} }); render(); });
 }
 
+// ---------- dates ----------
+const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const todaySession = (d = new Date()) => data.life.split.find((s) => s.day === WEEKDAYS[d.getDay()]);
+const allHabits = () => data.life.habits.flatMap((g) => g.items);
+const dayRec = (k) => items["day-" + k] || { id: "day-" + k, kind: "day", date: k, habits: {} };
+const habitDone = (k, id) => !!dayRec(k).habits?.[id];
+function streak(id) {
+  let d = new Date(), n = 0;
+  if (!habitDone(dkey(d), id)) d = addDays(d, -1);
+  while (habitDone(dkey(d), id)) { n++; d = addDays(d, -1); }
+  return n;
+}
+function dayScore(k) {
+  const hs = allHabits();
+  const done = hs.filter((h) => habitDone(k, h.id)).length;
+  const todos = byKind("todo").filter((t) => t.doneDate === k || (t.date <= k && !t.done && k === dkey()));
+  const tdone = todos.filter((t) => t.done).length;
+  const total = hs.length + todos.length;
+  return total ? Math.round(((done + tdone) / total) * 100) : 0;
+}
+// ISO-ish week key, weeks start Monday
+function weekStart(d = new Date()) { const x = new Date(d); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); x.setHours(0, 0, 0, 0); return x; }
+
+// ---------- Today ----------
+function renderToday() {
+  const k = dkey();
+  const s = todaySession();
+  const sl = data.life.sleep;
+  const todos = byKind("todo").filter((t) => (!t.done && t.date <= k) || t.doneDate === k).sort((a, b) => (a.done - b.done) || (a.created || "").localeCompare(b.created || ""));
+  const score = dayScore(k);
+  const best = Math.max(0, ...allHabits().map((h) => streak(h.id)));
+  const today3 = data.ideas.today || [];
+  const posted = habitDone(k, "post-3");
+
+  return block("", "", `<div class="kpis">
+      <div class="glass kpi"><p class="l" style="margin:0">Day score</p><div class="v">${score}<span class="unit">%</span></div><div class="meter"><i style="width:${score}%"></i></div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Training</p><div class="v sm">${esc(s?.session || "Rest")}</div><p class="muted small" style="margin:6px 0 0">${esc(s?.focus || "")}</p></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Sleep plan</p><div class="v sm">${esc(sl.wake)} <span class="muted">→</span> ${esc(sl.bed)}</div><p class="muted small" style="margin:6px 0 0">Phone down ${esc(sl.phoneDown)}</p></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Best streak</p><div class="v">${best}<span class="unit">days</span></div></div>
+    </div>`) +
+    `<div class="today-grid">
+      <div>${block("To do", "Today's list", `
+        <div class="glass card capture"><div class="row" style="margin-top:0"><input class="input" id="todo-text" placeholder="Add a task and press Enter"><button class="btn primary" id="todo-add">Add</button></div></div>
+        <div class="todos">${todos.length ? todos.map((t) => `<label class="glass todo ${t.done ? "done" : ""}">
+            <input type="checkbox" data-todo="${esc(t.id)}" ${t.done ? "checked" : ""}>
+            <span>${esc(t.text)}${t.date < k && !t.done ? `<em class="carried">from ${esc(day(t.date))}</em>` : ""}</span>
+            <button class="x" data-del="${esc(t.id)}" aria-label="Delete">✕</button></label>`).join("") : `<p class="muted small">Nothing on the list. Add the first thing you'll do.</p>`}</div>
+        <p class="muted small" style="margin-top:10px">Unticked tasks carry over to tomorrow.</p>`)}
+        ${block("Content", "Today's 3 posts", `<div class="glass card"><div class="threeposts">${[0, 1, 2].map((i) => `<div><span class="num-s">0${i + 1}</span><p>${esc(today3[i]?.title || "Idea lands here once daily ideas are set up")}</p></div>`).join("")}</div>
+          <p class="small" style="margin:14px 0 0">${posted ? `<span class="hl">All 3 out today.</span>` : `<a href="#content">Open Content →</a>`}</p></div>`)}
+      </div>
+      <div>${block("Habits", "The daily checklist", data.life.habits.map((g) => `<div class="glass card habit-group"><span class="tag">${esc(g.group)}</span>
+          <div class="checks">${g.items.map((h) => `<label title="${esc(h.why)}"><input type="checkbox" data-habit="${esc(h.id)}" ${habitDone(k, h.id) ? "checked" : ""}><span>${esc(h.id === "train" && s ? "Train: " + s.session : h.name)}${streak(h.id) > 1 ? ` <b class="streak">${streak(h.id)}🔥</b>` : ""}</span></label>`).join("")}</div></div>`).join(""))}</div>
+    </div>` +
+    (new Date().getDay() === 0 ? block("Sunday", "Time for the weekly review", `<a class="btn primary" href="#review">Open the review</a>`) : "");
+}
+function bindToday() {
+  const k = dkey();
+  const add = async () => {
+    const text = $("#todo-text").value.trim();
+    if (!text) return;
+    await putItem({ id: "todo-" + uid(), kind: "todo", text, date: k, done: false, created: new Date().toISOString() });
+    render(); $("#todo-text")?.focus();
+  };
+  $("#todo-add").addEventListener("click", add);
+  $("#todo-text").addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
+  $$("[data-todo]").forEach((c) => c.addEventListener("change", async () => {
+    const it = items[c.dataset.todo]; if (!it) return;
+    it.done = c.checked; it.doneDate = c.checked ? k : null; await putItem(it); render();
+  }));
+  $$("[data-habit]").forEach((c) => c.addEventListener("change", async () => {
+    const rec = dayRec(k); rec.habits = { ...(rec.habits || {}), [c.dataset.habit]: c.checked }; await putItem(rec); render();
+  }));
+}
+
+// ---------- Habits ----------
+function renderHabits() {
+  const days = Array.from({ length: 21 }, (_, i) => addDays(new Date(), i - 20));
+  const rate = (id) => Math.round((days.filter((d) => habitDone(dkey(d), id)).length / days.length) * 100);
+  return block("Last 21 days", "Every habit, every day", `<div class="glass card hgrid-wrap"><table class="hgrid">
+      <thead><tr><th></th>${days.map((d) => `<th class="${dkey(d) === dkey() ? "now" : ""}">${"SMTWTFS"[d.getDay()]}<br><small>${d.getDate()}</small></th>`).join("")}<th>Streak</th><th>21d</th></tr></thead>
+      <tbody>${data.life.habits.map((g) => `<tr class="grp"><td colspan="${days.length + 3}">${esc(g.group)}</td></tr>${g.items.map((h) => `<tr><td class="hn">${esc(h.name)}</td>${days.map((d) => `<td><i class="${habitDone(dkey(d), h.id) ? "on" : ""}"></i></td>`).join("")}<td class="sn">${streak(h.id)}</td><td class="sn">${rate(h.id)}%</td></tr>`).join("")}`).join("")}</tbody></table></div>
+      <p class="muted small" style="margin-top:12px">Tick habits on the Today page. This grid fills itself in.</p>`) +
+    block("Why each one", "The reasoning", `<div class="grid g2">${data.life.habits.map((g) => card(g.group, "", `<ul class="list">${g.items.map((h) => `<li><b>${esc(h.name)}.</b> <span class="muted">${esc(h.why)}</span></li>`).join("")}</ul>`)).join("")}</div>`);
+}
+
+// ---------- Training ----------
+function renderTraining() {
+  const today = WEEKDAYS[new Date().getDay()];
+  const ws = weekStart();
+  return block("Weekly split", "Push, pull, legs, arms and shoulders", `<div class="week">${data.life.split.map((s, i) => {
+    const d = addDays(ws, i);
+    const done = habitDone(dkey(d), "train");
+    return `<div class="glass card dayc ${s.day === today ? "now" : ""} ${done ? "did" : ""}"><span class="tag">${esc(s.day)}${s.day === today ? " · today" : ""}</span><h3>${esc(s.session)}</h3><p class="muted small">${esc(s.focus)}</p>${done ? `<p class="small hl" style="margin-top:auto">Done ✓</p>` : ""}</div>`;
+  }).join("")}</div>`, "Tick \"Train\" on the Today page and it shows here.");
+}
+
+// ---------- Goals ----------
+function renderGoals() {
+  const g = data.life.goals;
+  const now = new Date(), q = Math.floor(now.getMonth() / 3);
+  const count = (id) => Number(items["followers-" + id]?.count || 0);
+  return block(g.year, g.headline, `<p class="big muted">${esc(g.why)}</p>`) +
+    block("Audience", "10,000 on each platform", `<div class="grid g3">${g.platforms.map((p) => {
+      const c = count(p.id), pct = Math.min(100, (c / p.target) * 100);
+      return `<div class="glass card"><span class="tag">${esc(p.name)}</span>
+        <div class="v-big">${fmt(c)}<small> / ${fmt(p.target)}</small></div>
+        <div class="meter"><i style="width:${pct}%"></i>${p.milestones.map((m, i) => `<b style="left:${(m / p.target) * 100}%" title="Q${i + 1}: ${fmt(m)}"></b>`).join("")}</div>
+        <p class="mono" style="color:var(--muted);margin:10px 0 12px">Milestones: ${p.milestones.map((m, i) => `Q${i + 1} ${fmt(m)}`).join(" · ")}</p>
+        ${p.note ? `<p class="muted small">${esc(p.note)}</p>` : ""}
+        <div class="row"><input class="input" type="number" min="0" placeholder="Current followers" data-fol="${esc(p.id)}" style="flex:1 1 120px"><button class="btn sm" data-fol-save="${esc(p.id)}">Update</button></div></div>`;
+    }).join("")}</div>`) +
+    block("By quarter", "The year, broken down", `<div class="grid g4">${g.quarters.map((x, i) => card(x.q + " · " + x.months + (i === q && now.getFullYear() === 2027 ? " · now" : ""), x.theme, list(x.goals), i === q && now.getFullYear() === 2027 ? "nowq" : "")).join("")}</div>
+      <p class="muted small" style="margin-top:12px">Output target: ${fmt(g.output.postsTarget)} posts. ${esc(g.output.note)}</p>`);
+}
+function bindGoals() {
+  $$("[data-fol-save]").forEach((b) => b.addEventListener("click", async () => {
+    const id = b.dataset.folSave, v = Number($(`[data-fol="${id}"]`).value);
+    if (!(v >= 0)) return;
+    await putItem({ id: "followers-" + id, kind: "followers", count: v, created: new Date().toISOString() });
+    render();
+  }));
+}
+
+// ---------- Weekly review ----------
+function renderReview() {
+  const ws = weekStart();
+  const wk = "review-" + dkey(ws);
+  const rec = items[wk] || {};
+  const days = Array.from({ length: 7 }, (_, i) => dkey(addDays(ws, i))).filter((k) => k <= dkey());
+  const hs = allHabits();
+  const ticks = days.reduce((n, k) => n + hs.filter((h) => habitDone(k, h.id)).length, 0);
+  const pct = days.length ? Math.round((ticks / (days.length * hs.length)) * 100) : 0;
+  const todosDone = byKind("todo").filter((t) => t.done && days.includes(t.doneDate)).length;
+  const postDays = days.filter((k) => habitDone(k, "post-3")).length;
+  const trainDays = days.filter((k) => habitDone(k, "train")).length;
+  const past = byKind("review").filter((r) => r.id !== wk).slice(0, 6);
+  return block("Week of " + day(ws), "The numbers", `<div class="kpis">
+      <div class="glass kpi"><p class="l" style="margin:0">Habits hit</p><div class="v">${pct}<span class="unit">%</span></div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">To-dos done</p><div class="v">${todosDone}</div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Days with 3 posts</p><div class="v">${postDays}<span class="unit">/ ${days.length}</span></div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Sessions trained</p><div class="v">${trainDays}<span class="unit">/ ${days.length}</span></div></div></div>`) +
+    block("Reflect", "Five minutes, honestly", `<div class="glass card">${data.life.review.map((q, i) => `<p class="tag" style="margin:${i ? "18px" : "0"} 0 8px">${esc(q)}</p><textarea class="input" data-rq="${i}">${esc(rec.answers?.[i] || "")}</textarea>`).join("")}
+      <div class="row"><button class="btn primary" id="review-save">Save review</button><span class="small muted" id="review-msg">${rec.updated ? "Saved " + esc(day(rec.updated)) : ""}</span></div></div>`) +
+    (past.length ? block("Past weeks", "", `<div class="grid g2">${past.map((r) => card("Week of " + day(r.week), "", `<p class="small"><span class="hl">Focus:</span> ${esc(r.answers?.[2] || "")}</p><p class="muted small">${esc(r.answers?.[0] || "")}</p>`)).join("")}</div>`) : "");
+}
+function bindReview() {
+  $("#review-save").addEventListener("click", async () => {
+    const ws = weekStart();
+    await putItem({ id: "review-" + dkey(ws), kind: "review", week: dkey(ws), answers: [...$$("[data-rq]")].map((t) => t.value.trim()), created: new Date().toISOString() });
+    $("#review-msg").textContent = "Saved";
+  });
+}
+
+// ---------- Vision ----------
+function renderVision() {
+  const v = items["vision-draft"] || {};
+  const sections = data.life.vision || [];
+  return (sections.length ? sections.map((x) => block(x.kicker, x.title, `<p class="big">${esc(x.text)}</p>`)).join("") :
+    block("Coming soon", "Your vision, in your words", `<div class="glass empty-state"><p class="muted" style="margin:0">Write it below first: why you're doing this, who you're becoming, what life looks like when it works, and what to remember when doubt hits. Then Claude shapes it into this page.</p></div>`)) +
+    block("Your draft", "Write it raw", `<div class="glass card"><textarea class="input vision-text" id="vision-text" placeholder="Why am I doing this? What does it look like when it works? What do I need to hear when I want to quit?">${esc(v.text || "")}</textarea>
+      <div class="row"><button class="btn primary" id="vision-save">Save</button><span class="small muted" id="vision-msg">${v.updated ? "Saved " + esc(day(v.updated)) : ""}</span></div></div>`);
+}
+function bindVision() {
+  $("#vision-save").addEventListener("click", async () => {
+    await putItem({ id: "vision-draft", kind: "vision", text: $("#vision-text").value, created: new Date().toISOString() });
+    $("#vision-msg").textContent = "Saved";
+  });
+}
+
 // ---------- routing ----------
-const RENDER = { content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
-const BIND = { content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
+const RENDER = { today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
+const BIND = { today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
 
 function render() {
   const h = location.hash.slice(1);
-  const view = VIEWS.includes(h) ? h : "content";
+  const view = VIEWS.includes(h) ? h : "today";
   $$(".tabs > a, .menu a").forEach((a) => {
     const on = a.dataset.view === view;
     a.classList.toggle("on", on);
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  $("#more-btn").classList.toggle("on", FOUND.includes(view));
-  const [k, t, s] = HERO[view];
+  $$(".more-btn").forEach((b) => b.classList.toggle("on", (b.dataset.menu === "life" ? LIFE : FOUND).includes(view)));
+  let [k, t, s] = HERO[view];
+  if (view === "today") {
+    const now = new Date(), hr = now.getHours();
+    k = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    t = (hr < 12 ? "Morning" : hr < 18 ? "Afternoon" : "Evening") + `, Thomas. <em>${dayScore(dkey())}%</em> done.`;
+    s = `${todaySession()?.session || "Rest"} day. Three posts, the checklist, then phone down at ${data.life.sleep.phoneDown}.`;
+  }
   $("#hero-kicker").textContent = k;
   $("#hero-title").innerHTML = t || esc(data.brand.positioning);
   $("#hero-sub").textContent = s || (view === "brand" ? data.brand.subline : view === "icp" ? data.icp.oneLiner : "");
@@ -387,21 +572,25 @@ function initLight() {
 }
 
 function initMenu() {
-  const btn = $("#more-btn"), menu = $("#more-menu");
-  const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!menu.hidden) return close();
-    const r = btn.getBoundingClientRect();
-    menu.style.top = `${r.bottom}px`;
-    menu.style.left = `${Math.min(r.left, innerWidth - 260)}px`;
-    menu.hidden = false;
-    btn.setAttribute("aria-expanded", "true");
+  const closeAll = () => $$(".more").forEach((m) => { m.querySelector(".menu").hidden = true; m.querySelector(".more-btn").setAttribute("aria-expanded", "false"); });
+  $$(".more").forEach((m) => {
+    const btn = m.querySelector(".more-btn"), menu = m.querySelector(".menu");
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !menu.hidden;
+      closeAll();
+      if (open) return;
+      const r = btn.getBoundingClientRect();
+      menu.style.top = `${r.bottom}px`;
+      menu.style.left = `${Math.min(r.left, innerWidth - 260)}px`;
+      menu.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+    });
   });
-  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
-  window.addEventListener("hashchange", close);
-  window.addEventListener("scroll", close, { passive: true });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) closeAll(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+  window.addEventListener("hashchange", closeAll);
+  window.addEventListener("scroll", closeAll, { passive: true });
 }
 
 (async () => {

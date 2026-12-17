@@ -15,21 +15,31 @@
 <body>
   <div class="bg" aria-hidden="true">
     <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
-    <div class="gridlines"></div>
+    <div class="halo h1"></div><div class="halo h2"></div><div class="caustic"></div>
     <div class="noise"></div>
   </div>
 
   <nav class="dock glass" aria-label="Sections">
-    <a class="brandmark" href="#content" aria-label="2027 home"><span class="mini-orb"></span><b>2027</b></a>
+    <a class="brandmark" href="#today" aria-label="2027 home"><span class="mini-orb"></span><b>2027</b></a>
     <div class="tabs">
+      <a href="#today" data-view="today">Today</a>
       <a href="#content" data-view="content">Content</a>
       <a href="#opportunities" data-view="opportunities">Opportunities</a>
       <a href="#inspiration" data-view="inspiration">Inspiration</a>
-      <a href="#news" data-view="news">AI News</a>
       <a href="#analytics" data-view="analytics">Analytics</a>
       <div class="more">
-        <button class="more-btn" id="more-btn" aria-expanded="false" aria-haspopup="true">Foundations <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
-        <div class="menu glass" id="more-menu" hidden>
+        <button class="more-btn" data-menu="life" aria-expanded="false" aria-haspopup="true">Life <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+        <div class="menu glass" id="menu-life" hidden>
+          <a href="#vision" data-view="vision"><span>Vision</span><small>For when doubt hits</small></a>
+          <a href="#goals" data-view="goals"><span>Goals 2027</span><small>The year, by quarter</small></a>
+          <a href="#habits" data-view="habits"><span>Habits</span><small>Streaks and the daily grid</small></a>
+          <a href="#training" data-view="training"><span>Training</span><small>The weekly split</small></a>
+          <a href="#review" data-view="review"><span>Weekly review</span><small>Sunday check-in</small></a>
+        </div>
+      </div>
+      <div class="more">
+        <button class="more-btn" data-menu="found" aria-expanded="false" aria-haspopup="true">Foundations <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+        <div class="menu glass" id="menu-found" hidden>
           <a href="#icp" data-view="icp"><span>ICP</span><small>Who Sam is</small></a>
           <a href="#brand" data-view="brand"><span>Brand</span><small>View, voice, look</small></a>
           <a href="#pillars" data-view="pillars"><span>Pillars</span><small>What I post and how</small></a>
@@ -45,10 +55,6 @@
       <p class="mono kicker" id="hero-kicker">Thomas Whitehead · 2027</p>
       <h1 id="hero-title"></h1>
       <p class="lede" id="hero-sub"></p>
-    </div>
-    <div class="orb-wrap" aria-hidden="true">
-      <canvas id="orb" width="560" height="560"></canvas>
-      <div class="orb-fallback"></div>
     </div>
   </header>
 
@@ -68,7 +74,6 @@
 
   <script src="config.js?v=__V__"></script>
   <script src="vendor/supabase.js?v=__V__"></script>
-  <script type="module" src="orb.js?v=__V__"></script>
   <script type="module" src="app.js?v=__V__"></script>
 </body>
 </html>

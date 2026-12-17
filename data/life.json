@@ -1,0 +1,241 @@
+{
+  "sleep": {
+    "phoneDown": "19:00",
+    "bed": "21:00",
+    "wake": "04:00"
+  },
+  "split": [
+    {
+      "day": "Monday",
+      "session": "Push",
+      "focus": "Chest, shoulders, triceps"
+    },
+    {
+      "day": "Tuesday",
+      "session": "Pull",
+      "focus": "Back, rear delts, biceps"
+    },
+    {
+      "day": "Wednesday",
+      "session": "Legs",
+      "focus": "Quads, hamstrings, glutes, calves"
+    },
+    {
+      "day": "Thursday",
+      "session": "Arms & Shoulders",
+      "focus": "Biceps, triceps, delts"
+    },
+    {
+      "day": "Friday",
+      "session": "Push",
+      "focus": "Chest, shoulders, triceps"
+    },
+    {
+      "day": "Saturday",
+      "session": "Pull",
+      "focus": "Back, rear delts, biceps"
+    },
+    {
+      "day": "Sunday",
+      "session": "Legs",
+      "focus": "Quads, hamstrings, glutes, calves"
+    }
+  ],
+  "habits": [
+    {
+      "group": "Morning",
+      "items": [
+        {
+          "id": "wake",
+          "name": "Up at 4:00",
+          "why": "The quiet hours are when the best work gets done."
+        },
+        {
+          "id": "no-scroll",
+          "name": "No phone for the first hour",
+          "why": "Start on your own plan, not everyone else's feed."
+        },
+        {
+          "id": "water-light",
+          "name": "Water and daylight",
+          "why": "Wakes the body up properly."
+        },
+        {
+          "id": "plan",
+          "name": "Plan the day",
+          "why": "Set today's 3 posts and top 3 to-dos before anything else."
+        }
+      ]
+    },
+    {
+      "group": "Build",
+      "items": [
+        {
+          "id": "deep-work",
+          "name": "2-hour deep work block",
+          "why": "Filming, editing or building. No messages, no feed."
+        },
+        {
+          "id": "post-3",
+          "name": "3 posts out",
+          "why": "The whole plan rests on consistency."
+        },
+        {
+          "id": "engage",
+          "name": "30 minutes engaging",
+          "why": "Reply to every comment, leave real comments on 10 creators in your space."
+        },
+        {
+          "id": "outreach",
+          "name": "1 opportunity move",
+          "why": "One message, application or follow-up. Doors open slowly, so open one a day."
+        }
+      ]
+    },
+    {
+      "group": "Body and mind",
+      "items": [
+        {
+          "id": "train",
+          "name": "Train",
+          "why": "Today's session from the split."
+        },
+        {
+          "id": "eat-well",
+          "name": "Eat well",
+          "why": "Proper meals, nothing that wrecks the afternoon."
+        },
+        {
+          "id": "read",
+          "name": "Read 20 minutes",
+          "why": "Input that isn't a feed."
+        },
+        {
+          "id": "piano",
+          "name": "Piano 15 minutes",
+          "why": "Something that's yours, not content."
+        },
+        {
+          "id": "meditate",
+          "name": "Meditate 10 minutes",
+          "why": "Calm head, better decisions."
+        }
+      ]
+    },
+    {
+      "group": "Evening",
+      "items": [
+        {
+          "id": "phone-down",
+          "name": "Phone down at 19:00",
+          "why": "Protects sleep and the 4:00 start."
+        },
+        {
+          "id": "review",
+          "name": "2-minute day review",
+          "why": "What worked, what didn't, tomorrow's first task."
+        },
+        {
+          "id": "bed",
+          "name": "In bed by 21:00",
+          "why": "7 hours, every night. Waking at 4 only works if this does."
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "year": "2027",
+    "headline": "10,000 followers on each platform, built on 1,000 posts.",
+    "why": "Realistic, but only with daily consistency. Most accounts that hit 10k in a year post daily for months before anything moves, then growth compounds. Expect slow Q1 and Q2, and most of the growth in the second half.",
+    "platforms": [
+      {
+        "id": "instagram",
+        "name": "Instagram",
+        "target": 10000,
+        "milestones": [
+          1000,
+          3000,
+          6000,
+          10000
+        ]
+      },
+      {
+        "id": "tiktok",
+        "name": "TikTok",
+        "target": 10000,
+        "milestones": [
+          1000,
+          3000,
+          6000,
+          10000
+        ]
+      },
+      {
+        "id": "youtube",
+        "name": "YouTube",
+        "target": 10000,
+        "milestones": [
+          500,
+          2000,
+          5000,
+          10000
+        ],
+        "note": "Slower than the others. Shorts views don't turn into subscribers as easily."
+      }
+    ],
+    "quarters": [
+      {
+        "q": "Q1",
+        "months": "Jan to Mar",
+        "theme": "Show up every day",
+        "goals": [
+          "Post 3 a day, every day: about 270 posts",
+          "Find the 2 or 3 formats that get the most watch time",
+          "Make 5 spec UGC videos for AI tools you use",
+          "1,000 followers on Instagram and TikTok"
+        ]
+      },
+      {
+        "q": "Q2",
+        "months": "Apr to Jun",
+        "theme": "Double down on what works",
+        "goals": [
+          "Cut the formats that don't perform, scale the ones that do",
+          "Profiles live on 2 or 3 UGC platforms",
+          "First paid UGC deal",
+          "3,000 followers on Instagram and TikTok"
+        ]
+      },
+      {
+        "q": "Q3",
+        "months": "Jul to Sep",
+        "theme": "Get paid for the reach",
+        "goals": [
+          "First brand deal",
+          "Simple media kit with real numbers",
+          "Start one longer YouTube video a month",
+          "6,000 followers on Instagram and TikTok"
+        ]
+      },
+      {
+        "q": "Q4",
+        "months": "Oct to Dec",
+        "theme": "Turn it into a living",
+        "goals": [
+          "Regular monthly brand and UGC income",
+          "10,000 followers on each of Instagram, TikTok and YouTube",
+          "Plan 2028: a product or service built on the audience"
+        ]
+      }
+    ],
+    "output": {
+      "postsTarget": 1000,
+      "note": "3 a day across the year, allowing for a few off days."
+    }
+  },
+  "review": [
+    "What went well this week?",
+    "What didn't, and why?",
+    "What's the one focus for next week?"
+  ]
+}
