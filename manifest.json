@@ -3,8 +3,8 @@
   "short_name": "2027",
   "start_url": "./#today",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#ecebe8",
+  "theme_color": "#ecebe8",
   "icons": [
     {
       "src": "img/apple-touch-icon.png",

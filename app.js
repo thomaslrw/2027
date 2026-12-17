@@ -333,7 +333,7 @@ function renderIcp() {
     block("Not Sam", "Who it's not for", `<div class="grid g2">${card("", "", list(c.notSam, "x"))}${card("The Sam test", "", `<p class="big" style="margin:0">${esc(c.test)}</p>`)}</div>`),
   ].join("");
 }
-const PILLAR_COLOURS = ["#ff6b1a", "#ff8a3d", "#ffb27a", "#8a857f", "#4a4642"];
+const PILLAR_COLOURS = ["#f26a1b", "#c4520c", "#a8754a", "#736d66", "#3b3631"];
 function renderPillars() {
   const c = data.content;
   const bar = `<div class="bar">${c.pillars.map((p, i) => `<span title="${esc(p.name)} ${p.share}%" style="width:${p.share}%;background:${PILLAR_COLOURS[i % 5]}"></span>`).join("")}</div>`;
