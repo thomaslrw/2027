@@ -1,0 +1,44 @@
+{
+  "month": "2026-12",
+  "intro": "Not a plan. Things to react to. Agree, disagree, argue with them out loud, and see what comes out.",
+  "positions": [
+    "Most viral AI \"Jarvis\" setups are productivity cosplay: impressive to film, useless by Friday.",
+    "If AI saves you an hour and you spend it scrolling, it didn't save you anything.",
+    "AI won't replace you. Someone who thinks first and then uses AI might.",
+    "Using AI to write your posts is why everyone's posts sound the same.",
+    "The best AI users I've seen use fewer tools, not more.",
+    "\"Passive income with AI\" is mostly people selling courses about passive income with AI.",
+    "If you can't explain what the AI gave you, you didn't learn anything. You just copied.",
+    "Being early to AI isn't an advantage. Using it on the right problem is.",
+    "Most businesses don't need an AI strategy. They need one boring task automated well.",
+    "AI is the best thing that's happened to beginners, and the most dangerous thing for lazy people."
+  ],
+  "prompts": [
+    "What did you do by hand this week that you'll never do by hand again?",
+    "When did AI last make you look stupid? What happened?",
+    "What's something everyone's excited about in AI that you think is overrated?",
+    "What would you tell yourself a year ago about using AI?",
+    "What's the ICP embarrassed to admit they still do manually?",
+    "What's one thing you refuse to let AI do for you, and why?",
+    "Where did going all in on this actually start? What was the moment?",
+    "What's a belief about work or money you've changed this year?",
+    "What do people get wrong about you, or about what you're building?",
+    "If your page only had one message, what would it be?"
+  ],
+  "pains": [
+    "\"I don't know where to find clients.\"",
+    "\"I spend more time on admin than on the actual work.\"",
+    "\"I've tried ChatGPT but the answers are generic.\"",
+    "\"I don't know what to charge.\"",
+    "\"There are too many AI tools and I don't know which to use.\"",
+    "\"I start things and don't finish them.\"",
+    "\"I'm worried AI will make my skills worthless.\"",
+    "\"I don't have time to learn all this.\""
+  ],
+  "formats": [
+    {"name": "Real problem → I built a fix", "from": "nicktarmo (4.4M views on an AI bot for moving apartments)", "how": "Start with a frustrating, everyday problem. Show the fix working on screen. End with the result."},
+    {"name": "Physical problem, digital fix", "from": "mariah_mpls (14.3M views on a box of old hard drives)", "how": "Hold something real in the first frame. People stop for objects, not interfaces."},
+    {"name": "A study on...", "from": "isabelrdfrd (1.4M views on a study about sensitivity)", "how": "Name the study, explain it warmly with images, give your take. End on the same line you opened with so it loops."},
+    {"name": "I banned the bad version", "from": "aiwithremy (about 1M views on banning AI slop)", "how": "Name the useless way everyone does it, then show the way that actually works."}
+  ]
+}

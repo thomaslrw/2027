@@ -10,8 +10,8 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
-const MAIN = ["today", "content", "opportunities", "inspiration", "news", "analytics"];
+const FILES = ["posts", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const MAIN = ["today", "content", "spark", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
 const VIEWS = [...MAIN, ...LIFE, ...FOUND];
@@ -25,7 +25,8 @@ const HERO = {
   habits: ["Life · Habits", "Small things, <em>every day</em>.", "The daily checklist, tracked over time."],
   training: ["Life · Training", "Show up and <em>lift</em>.", "Seven days, starting Monday."],
   review: ["Life · Weekly review", "What <em>worked</em> this week?", "Five minutes every Sunday. Honest answers only."],
-  content: ["Content · Daily", "Three posts a day. <em>Real work</em>, shown working.", "Today's short-form ideas, the ideas in your head, and the bank to pull from."],
+  content: ["Content · Daily", "Three posts a day. <em>Real work</em>, shown working.", "Today's three, the queue behind them, and the ideas in your head."],
+  spark: ["Spark", "Things to <em>react</em> to.", "Positions, prompts and problems to get your own opinions and ideas flowing."],
   opportunities: ["Opportunities", "Open <em>doors</em>, not just deals.", "UGC, brand deals, collabs and the people worth knowing. Content first, outreach light."],
   inspiration: ["Inspiration", "Study what <em>works</em>. Never copy it.", "Top posts from the creators you follow, ranked by views, plus reels you've saved."],
   news: ["AI News · Filtered", "Only what you can <em>show</em> someone using.", "Each story comes with why the ICP cares and how to turn it into a post. Hype gets skipped."],
@@ -110,50 +111,106 @@ const list = (arr, cls = "") => `<ul class="list ${cls}">${arr.map((i) => `<li>$
 const chips = (arr, cls = "") => `<div class="chips">${arr.map((i) => `<span class="chip ${cls}">${esc(i)}</span>`).join("")}</div>`;
 const card = (tag, title, body, cls = "") => `<div class="glass card ${cls}">${tag ? `<span class="tag">${esc(tag)}</span>` : ""}${title ? `<h3>${esc(title)}</h3>` : ""}${body}</div>`;
 
-// ---------- Content ----------
-const STATUSES = ["To make", "Filmed", "Posted"];
+// ---------- Content: a queue of planned posts, three a day, rolling forward ----------
+const postList = () => data.posts.posts;
+const postDone = (id) => items["pdone-" + id];
+function todaysPosts() {
+  const k = dkey();
+  const doneToday = postList().filter((p) => postDone(p.id)?.date === k);
+  const undone = postList().filter((p) => !postDone(p.id));
+  return [...doneToday, ...undone.slice(0, Math.max(0, 3 - doneToday.length))];
+}
+function upcomingPosts() {
+  const shown = new Set(todaysPosts().map((p) => p.id));
+  return postList().filter((p) => !postDone(p.id) && !shown.has(p.id));
+}
+const PILLAR_TAG = { "Breakdowns": "pb", "Tested": "pt", "Explained": "pe", "Slop vs real": "ps" };
+function postCard(p, n, full) {
+  const done = !!postDone(p.id);
+  const beat = (label, text) => text ? `<dt>${esc(label)}</dt><dd>${esc(text)}</dd>` : "";
+  return `<article class="glass card postc ${done ? "done" : ""}">
+    <div class="postc-top"><span class="num-s">${String(n).padStart(2, "0")}</span><span class="ptag ${PILLAR_TAG[p.pillar] || ""}">${esc(p.pillar)}</span><span class="fmt">${esc(p.format)}</span></div>
+    <h3>${esc(p.title)}</h3>
+    <p class="hookline">"${esc(p.hook)}"</p>
+    ${full ? `<dl class="beats">
+      ${beat("Stakes", p.stakes)}
+      ${p.steps?.length ? `<dt>Steps</dt><dd><ol>${p.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></dd>` : ""}
+      ${beat("Twist", p.twist)}${beat("Payoff", p.payoff)}${beat("Takeaway", p.takeaway)}${beat("Close", p.close)}
+      ${beat("On screen", p.show)}
+    </dl>
+    ${p.prep ? `<p class="prep">Prep: ${esc(p.prep)}</p>` : ""}
+    ${p.research?.length ? `<div class="research"><span class="tag">Read first</span>${list(p.research)}</div>` : ""}
+    <p class="why"><b>Why it's here:</b> ${esc(p.why)}</p>` : ""}
+    <div class="acts" style="margin-top:14px">
+      <button class="btn sm ${done ? "sel" : "primary"}" data-pdone="${esc(p.id)}">${done ? "Posted ✓ (undo)" : "Mark as posted"}</button>
+      ${full ? "" : `<button class="btn sm ghost" data-popen="${esc(p.id)}">${state.openPost === p.id ? "Hide" : "Open"}</button>`}
+    </div>
+  </article>`;
+}
 function renderContent() {
-  const today = data.ideas.today || [];
-  const slots = [0, 1, 2].map((i) => {
-    const p = today[i];
-    if (!p) return `<div class="glass card slot empty"><span class="num">0${i + 1}</span><p class="when">Post ${i + 1} of 3</p><p>Today's idea lands here once the daily ideas are set up.</p></div>`;
-    return `<div class="glass card slot"><span class="num">0${i + 1}</span><span class="tag">${esc(p.pillar || "")}</span><h3>${esc(p.title)}</h3><p class="muted">${esc(p.hook || "")}</p></div>`;
-  }).join("");
-
+  const all = postList();
+  const today = todaysPosts();
+  const up = upcomingPosts();
+  const doneCount = all.filter((p) => postDone(p.id)).length;
+  const idx = (p) => all.indexOf(p) + 1;
+  const offset = today.length;
+  const when = (i) => { const d = addDays(new Date(), Math.floor((i + offset) / 3)); return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
+  const s = data.posts;
   const pillars = data.content.pillars.map((p) => p.name);
   const mine = byKind("idea");
-  const pf = state.postFilter || "All";
-  const posts = data.ideas.posts.filter((p) => pf === "All" || p.pillar === pf);
-  const statusOf = (id) => items["status-" + id]?.status || "To make";
 
-  return block("Today · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), "Three short-form posts", `<div class="today">${slots}</div>`) +
+  return block("Today · " + new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), today.length ? "Today's three" : "All posted", today.length
+      ? `<div class="today-posts">${today.map((p) => postCard(p, idx(p), true)).join("")}</div>`
+      : `<div class="glass empty-state"><h3>Every planned post is out</h3><p class="muted" style="margin:0">Next month's plan lands on the 1st.</p></div>`,
+      s.note, `<span class="pill">${doneCount} / ${all.length} posted</span>`) +
+    block("Coming up", "The queue", up.length ? `<div class="queue">${up.map((p, i) => `<div class="qrow ${state.openPost === p.id ? "open" : ""}">
+        <span class="qdate mono">${esc(when(i))}</span>${state.openPost === p.id ? postCard(p, idx(p), true) : `<button class="glass qitem" data-popen="${esc(p.id)}"><span class="num-s">${String(idx(p)).padStart(2, "0")}</span><span class="ptag ${PILLAR_TAG[p.pillar] || ""}">${esc(p.pillar)}</span><span class="qtitle">${esc(p.title)}</span></button>`}
+      </div>`).join("")}</div>` : `<p class="muted">Nothing left in the queue this month.</p>`, "Miss a day and everything moves forward, so the order never breaks.") +
+    block("Every post", "The structure", `<div class="grid g2"><div class="glass card"><ol class="structure">${s.structure.map((b) => `<li><b>${esc(b.beat)}</b> <span class="mono">${esc(b.time)}</span><p>${esc(b.rule)}</p></li>`).join("")}</ol></div>
+      <div class="glass card"><span class="tag">Non-negotiables</span>${list(s.rules)}</div></div>`, "Built from retention research: small specific curiosity gaps, stacked loops, a surprise halfway, and a payoff you can see.") +
     block("Capture", "Your ideas", `
       <div class="glass card capture">
         <textarea class="input" id="idea-text" placeholder="Type an idea the moment it hits you..."></textarea>
-        <div class="row"><select class="input" id="idea-pillar" style="flex:0 1 240px"><option value="">Pillar (optional)</option>${pillars.map((p) => `<option>${esc(p)}</option>`).join("")}</select><button class="btn primary" id="idea-add">Save idea</button></div>
+        <div class="row"><select class="input" id="idea-pillar" style="flex:0 1 240px"><option value="">Type (optional)</option>${[...pillars, "Opinion", "Personal"].map((p) => `<option>${esc(p)}</option>`).join("")}</select><button class="btn primary" id="idea-add">Save idea</button></div>
       </div>
       ${mine.length ? `<div class="ideas-list">${mine.map((i) => `
-        <div class="glass idea ${i.done ? "done" : ""}"><div><p>${esc(i.text)}</p><p class="meta">${esc(i.pillar || "No pillar")} · ${esc(day(i.created))}</p></div>
+        <div class="glass idea ${i.done ? "done" : ""}"><div><p>${esc(i.text)}</p><p class="meta">${esc(i.pillar || "Idea")} · ${esc(day(i.created))}</p></div>
         <span class="acts"><button class="btn sm" data-done="${esc(i.id)}">${i.done ? "Undo" : "Made it"}</button><button class="btn sm ghost" data-del="${esc(i.id)}">Delete</button></span></div>`).join("")}</div>`
-        : `<p class="muted small" style="margin-top:14px">Nothing saved yet. Ideas stay here until you delete them.</p>`}`) +
-    block("The bank", "Post ideas", `
-      <div class="filters">${["All", ...pillars].map((n) => `<button class="btn sm ${n === pf ? "sel" : ""}" data-pf="${esc(n)}">${esc(n)}</button>`).join("")}</div>
-      <div class="grid g2">${posts.map((p) => card(p.pillar + " · " + p.sam, p.title, `<div class="post"><dl>
-        <dt>Hook</dt><dd>${esc(p.hook)}</dd><dt>Show</dt><dd>${esc(p.show)}</dd><dt>Result</dt><dd>${esc(p.result)}</dd></dl>
-        <div class="acts">${STATUSES.map((s) => `<button class="btn sm ${statusOf(p.id) === s ? "sel" : ""}" data-post="${esc(p.id)}" data-status="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`)).join("")}</div>`, data.ideas.note);
+        : `<p class="muted small" style="margin-top:14px">Nothing saved yet. Ideas stay here until you delete them.</p>`}`);
 }
-function bindContent() {
-  $("#idea-add").addEventListener("click", async () => {
+async function togglePost(id) {
+  if (postDone(id)) await dropItem("pdone-" + id);
+  else await putItem({ id: "pdone-" + id, kind: "pdone", post: id, date: dkey(), created: new Date().toISOString() });
+  render();
+}
+function bindPosts() {
+  $$("[data-pdone]").forEach((b) => b.addEventListener("click", () => togglePost(b.dataset.pdone)));
+  $$("[data-popen]").forEach((b) => b.addEventListener("click", () => { state.openPost = state.openPost === b.dataset.popen ? null : b.dataset.popen; render(); }));
+}
+function bindIdeaCapture() {
+  $("#idea-add")?.addEventListener("click", async () => {
     const text = $("#idea-text").value.trim();
     if (!text) return;
     await putItem({ id: "idea-" + uid(), kind: "idea", text, pillar: $("#idea-pillar").value, done: false, created: new Date().toISOString() });
     render();
   });
   $$("[data-done]").forEach((b) => b.addEventListener("click", async () => { const it = items[b.dataset.done]; if (it) { it.done = !it.done; await putItem(it); render(); } }));
-  $$("[data-pf]").forEach((b) => b.addEventListener("click", () => { state.postFilter = b.dataset.pf; render(); }));
-  $$("[data-post]").forEach((b) => b.addEventListener("click", async () => {
-    await putItem({ id: "status-" + b.dataset.post, kind: "status", status: b.dataset.status, created: new Date().toISOString() });
-    render();
+}
+function bindContent() { bindPosts(); bindIdeaCapture(); }
+
+// ---------- Spark ----------
+function renderSpark() {
+  const sp = data.spark;
+  const saveBtn = (text, type) => `<button class="btn sm ghost" data-spark="${esc(text)}" data-type="${esc(type)}">Save as idea</button>`;
+  return block("This month", "Positions to react to", `<div class="grid g2">${sp.positions.map((x) => `<div class="glass card spark"><p class="big">${esc(x)}</p><div class="acts">${saveBtn(x, "Opinion")}</div></div>`).join("")}</div>`, sp.intro) +
+    block("Sit with these", "Prompts", `<div class="grid g2">${sp.prompts.map((x) => `<div class="glass card spark"><p>${esc(x)}</p><div class="acts">${saveBtn(x, "Personal")}</div></div>`).join("")}</div>`) +
+    block("The ICP's words", "Problems to solve on camera", `<div class="grid g4">${sp.pains.map((x) => `<div class="glass card spark"><p>${esc(x)}</p><div class="acts">${saveBtn(x, "Breakdowns")}</div></div>`).join("")}</div>`) +
+    block("Try one this week", "Formats that are working", `<div class="grid g2">${sp.formats.map((f) => card(f.from, f.name, `<p class="muted">${esc(f.how)}</p>`)).join("")}</div>`);
+}
+function bindSpark() {
+  $$("[data-spark]").forEach((b) => b.addEventListener("click", async () => {
+    await putItem({ id: "idea-" + uid(), kind: "idea", text: b.dataset.spark, pillar: b.dataset.type, done: false, created: new Date().toISOString() });
+    b.textContent = "Saved to Content ✓"; b.disabled = true;
   }));
 }
 
@@ -398,8 +455,8 @@ function renderToday() {
   const todos = byKind("todo").filter((t) => (!t.done && t.date <= k) || t.doneDate === k).sort((a, b) => (a.done - b.done) || (a.created || "").localeCompare(b.created || ""));
   const score = dayScore(k);
   const best = Math.max(0, ...allHabits().map((h) => streak(h.id)));
-  const today3 = data.ideas.today || [];
-  const posted = habitDone(k, "post-3");
+  const today3 = todaysPosts();
+  const postedN = today3.filter((p) => postDone(p.id)).length;
 
   return block("", "", `<div class="kpis">
       <div class="glass kpi"><p class="l" style="margin:0">Day score</p><div class="v">${score}<span class="unit">%</span></div><div class="meter"><i style="width:${score}%"></i></div></div>
@@ -415,8 +472,8 @@ function renderToday() {
             <span>${esc(t.text)}${t.date < k && !t.done ? `<em class="carried">from ${esc(day(t.date))}</em>` : ""}</span>
             <button class="x" data-del="${esc(t.id)}" aria-label="Delete">✕</button></label>`).join("") : `<p class="muted small">Nothing on the list. Add the first thing you'll do.</p>`}</div>
         <p class="muted small" style="margin-top:10px">Unticked tasks carry over to tomorrow.</p>`)}
-        ${block("Content", "Today's 3 posts", `<div class="glass card"><div class="threeposts">${[0, 1, 2].map((i) => `<div><span class="num-s">0${i + 1}</span><p>${esc(today3[i]?.title || "Idea lands here once daily ideas are set up")}</p></div>`).join("")}</div>
-          <p class="small" style="margin:14px 0 0">${posted ? `<span class="hl">All 3 out today.</span>` : `<a href="#content">Open Content →</a>`}</p></div>`)}
+        ${block("Content", "Today's 3 posts", `<div class="glass card"><div class="threeposts">${today3.map((p) => `<label class="tpost ${postDone(p.id) ? "done" : ""}"><input type="checkbox" data-tpost="${esc(p.id)}" ${postDone(p.id) ? "checked" : ""}><span>${esc(p.title)}<small>${esc(p.pillar)}</small></span></label>`).join("") || `<p class="muted">Every planned post is out.</p>`}</div>
+          <p class="small" style="margin:14px 0 0">${postedN === 3 ? `<span class="hl">All 3 out today.</span>` : `<a href="#content">Open the structures →</a>`}</p></div>`)}
       </div>
       <div>${block("Habits", "The daily checklist", data.life.habits.map((g) => `<div class="glass card habit-group"><span class="tag">${esc(g.group)}</span>
           <div class="checks">${g.items.map((h) => `<label title="${esc(h.why)}"><input type="checkbox" data-habit="${esc(h.id)}" ${habitDone(k, h.id) ? "checked" : ""}><span>${esc(h.id === "train" && s ? "Train: " + s.session : h.name)}${streak(h.id) > 1 ? ` <b class="streak">${streak(h.id)}🔥</b>` : ""}</span></label>`).join("")}</div></div>`).join(""))}</div>
@@ -437,6 +494,7 @@ function bindToday() {
     const it = items[c.dataset.todo]; if (!it) return;
     it.done = c.checked; it.doneDate = c.checked ? k : null; await putItem(it); render();
   }));
+  $$("[data-tpost]").forEach((c) => c.addEventListener("change", () => togglePost(c.dataset.tpost)));
   $$("[data-habit]").forEach((c) => c.addEventListener("change", async () => {
     const rec = dayRec(k); rec.habits = { ...(rec.habits || {}), [c.dataset.habit]: c.checked }; await putItem(rec); render();
   }));
@@ -539,8 +597,8 @@ function bindVision() {
 }
 
 // ---------- routing ----------
-const RENDER = { today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
-const BIND = { today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
+const RENDER = { spark: renderSpark, today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
+const BIND = { spark: bindSpark, today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
 
 function render() {
   const h = location.hash.slice(1);
