@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["scenes", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const FILES = ["foryou", "scenes", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
 const MAIN = ["today", "content", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
@@ -222,10 +222,27 @@ function renderInspiration() {
         <li>Name it <code>SCRAPE_CREATORS_API_KEY</code>, paste the key, save</li>
         <li>Actions tab → Refresh top posts → Run workflow</li></ol></div>`;
 
+  const fy = data.foryou;
+  const pf = state.fyPlat || "All";
+  const fyItems = (fy.items || []).filter((x) => pf === "All" || x.platform === pf);
+  const embed = (x) => x.platform === "tiktok" ? `https://www.tiktok.com/embed/v2/${encodeURIComponent(x.id)}` : `https://www.instagram.com/reel/${encodeURIComponent(x.id)}/embed/`;
+  const forYou = fy.items?.length
+    ? `<div class="filters">${["All", "instagram", "tiktok"].map((p) => `<button class="btn sm ${p === pf ? "sel" : ""}" data-fyp="${p}">${p === "All" ? "All" : p === "tiktok" ? "TikTok" : "Instagram"}</button>`).join("")}</div>
+       <div class="posts">${fyItems.map((x) => { const url = safeUrl(x.url); const key = x.platform + x.id; return `<div class="glass tp">
+          <span class="tag" style="margin:0">${x.platform === "tiktok" ? "TikTok" : "Instagram"} · @${esc(x.handle)}</span>
+          <div class="stat">${fmt(x.views)}<small>views</small></div>
+          ${x.outlier ? `<p class="mono" style="color:var(--orange-2);margin:0">${esc(Number(x.outlier).toFixed(1))}× their usual</p>` : ""}
+          <p class="cap">${esc(x.why || x.caption || "")}</p>
+          <div class="acts" style="margin-top:auto">${state.open === key ? "" : `<button class="btn sm" data-watch="${esc(key)}">Watch here</button>`}${url ? `<a class="btn sm ghost" href="${esc(url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}</div>
+          ${state.open === key ? `<iframe loading="lazy" src="${esc(embed(x))}" title="Video by ${esc(x.handle)}" allow="encrypted-media"></iframe>` : ""}
+        </div>`; }).join("")}</div>`
+    : `<div class="glass empty-state"><h3>Your For You feed fills every Monday</h3><p class="muted" style="margin:0">Reels and TikToks in your space that beat the creator's usual views by a mile, from people you follow and people you don't. Each one comes with why it worked.</p></div>`;
+
   const mine = byKind("reel");
   const shared = (data.reels.reels || []).map((r) => ({ ...r, shared: true }));
   const reels = [...mine, ...shared];
-  return block("Top posts", "What's working right now", top, tp.updated ? "Updated " + day(tp.updated) + ". Ranked by views across the last few weeks." : "") +
+  return block("For you", "Videos that broke out this week", forYou, fy.updated ? "Updated " + day(fy.updated) + "." : "") +
+    block("Top posts", "From the creators you follow", top, tp.updated ? "Updated " + day(tp.updated) + ". Ranked by views across the last few weeks." : "") +
     block("Saved", "Reels to study", `
       <div class="glass card capture"><div class="row" style="margin-top:0">
         <input class="input" id="reel-url" placeholder="Paste an Instagram reel link">
@@ -250,6 +267,7 @@ function bindInspiration() {
     render();
   });
   $$("[data-cf]").forEach((b) => b.addEventListener("click", () => { state.creatorFilter = b.dataset.cf; render(); }));
+  $$("[data-fyp]").forEach((b) => b.addEventListener("click", () => { state.fyPlat = b.dataset.fyp; render(); }));
   $$("[data-watch]").forEach((b) => b.addEventListener("click", () => { state.open = b.dataset.watch; render(); }));
 }
 
