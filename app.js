@@ -28,7 +28,7 @@ const HERO = {
   content: ["Content · Daily", "Three posts a day. <em>Real work</em>, shown working.", "Today's short-form ideas, the ideas in your head, and the bank to pull from."],
   opportunities: ["Opportunities", "Open <em>doors</em>, not just deals.", "UGC, brand deals, collabs and the people worth knowing. Content first, outreach light."],
   inspiration: ["Inspiration", "Study what <em>works</em>. Never copy it.", "Top posts from the creators you follow, ranked by views, plus reels you've saved."],
-  news: ["AI News · Filtered", "Only what you can <em>show</em> someone using.", "Each story comes with why Sam cares and how to turn it into a post. Hype gets skipped."],
+  news: ["AI News · Filtered", "Only what you can <em>show</em> someone using.", "Each story comes with why the ICP cares and how to turn it into a post. Hype gets skipped."],
   analytics: ["Analytics · Buffer", "What's <em>landing</em>.", "Posts, views and engagement across Instagram, TikTok and YouTube."],
   icp: ["Foundations · ICP", "Who I'm <em>talking</em> to.", ""],
   brand: ["Foundations · Brand", "", ""],
@@ -286,7 +286,7 @@ function renderNews() {
         <div><p class="src">${esc(day(s.date))} · ${esc(s.source)}</p>
           <h3>${esc(s.title)}<span class="verdict ${go ? "go" : "skip"}">${esc(s.verdict)}</span></h3>
           <p class="muted">${esc(s.what)}</p>${url ? `<a class="small" href="${esc(url)}" target="_blank" rel="noopener">Read the source ↗</a>` : ""}</div>
-        <dl class="angle"><dt>Why Sam cares</dt><dd>${esc(s.sam)}</dd><dt>How to post it</dt><dd>${esc(s.format)}</dd></dl>
+        <dl class="angle"><dt>Why the ICP cares</dt><dd>${esc(s.sam)}</dd><dt>How to post it</dt><dd>${esc(s.format)}</dd></dl>
       </article>`;
     }).join("")}</div>
     ${skipped ? `<p style="margin-top:16px"><button class="btn sm ghost" id="toggle-skip">${showSkipped ? "Hide" : "Show"} ${skipped} skipped</button></p>` : ""}`);
@@ -326,11 +326,11 @@ function renderIcp() {
   return [
     block("Who I'm talking to", c.name, `<p class="big">${esc(c.oneLiner)}</p>
       <div class="grid g3" style="margin-top:20px">${c.profile.map((p) => card(p.label, "", `<p>${esc(p.value)}</p>`)).join("")}</div>`),
-    block("Four types of Sam", "Every video speaks to at least one", `<div class="grid g2">${c.segments.map((s) => card("", s.name, `<p class="muted">${esc(s.goal)}</p><p class="small"><span class="hl">Example:</span> ${esc(s.example)}</p>`)).join("")}</div>`),
+    block("Four ICP types", "Every video speaks to at least one", `<div class="grid g2">${c.segments.map((s) => card("", s.name, `<p class="muted">${esc(s.goal)}</p><p class="small"><span class="hl">Example:</span> ${esc(s.example)}</p>`)).join("")}</div>`),
     block("Inside their head", "Pains and desires", `<div class="grid g2">${card("Pains", "", list(c.pains, "x"))}${card("Desires", "", list(c.desires))}</div>`),
     block("Objections", "What they think, and how I answer", `<div class="grid g2">${c.objections.map((o) => card("", `"${o.q}"`, `<p class="muted">${esc(o.a)}</p>`)).join("")}</div>`),
     block("Their world", "", `<div class="grid g3">${card("Where they are", "", list(c.whereTheyAre))}${card("What they pay for", "", list(c.alreadyPaysFor))}${card("Their words", "", list(c.theirWords))}</div>`),
-    block("Not Sam", "Who it's not for", `<div class="grid g2">${card("", "", list(c.notSam, "x"))}${card("The Sam test", "", `<p class="big" style="margin:0">${esc(c.test)}</p>`)}</div>`),
+    block("Not the ICP", "Who it's not for", `<div class="grid g2">${card("", "", list(c.notSam, "x"))}${card("The ICP test", "", `<p class="big" style="margin:0">${esc(c.test)}</p>`)}</div>`),
   ].join("");
 }
 const PILLAR_COLOURS = ["#f26a1b", "#c4520c", "#a8754a", "#736d66", "#3b3631"];

@@ -19,7 +19,7 @@
       "url": "https://anicca.co.uk/blog/2026-12-14-ai-in-marketing-management/",
       "verdict": "Show it",
       "what": "OpenAI's newest model, faster, with audio and video handled natively.",
-      "sam": "Useful if it does a real job better: test it on one task Sam already does, like turning a voice note into a client proposal.",
+      "sam": "Useful if it does a real job better: test it on one task the ICP already does, like turning a voice note into a client proposal.",
       "format": "Side by side: same real task in the old model and the new one. Only post it if the difference is visible."
     },
     {
@@ -49,7 +49,7 @@
       "url": "https://anicca.co.uk/blog/2026-12-07-ai-in-marketing-management/",
       "verdict": "Skip",
       "what": "Market news about AI company shares.",
-      "sam": "Nothing Sam can do with it.",
+      "sam": "Nothing the ICP can do with it.",
       "format": "Not for you. It fails the no-slop filter."
     }
   ]

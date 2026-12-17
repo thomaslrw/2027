@@ -5,9 +5,9 @@
       "Shows a real result: time saved, money made or something built",
       "I've actually tested this myself"
     ]},
-    { "name": "Sam", "items": [
-      "Speaks directly to Sam (or one of the four types)",
-      "Sam could do this this week",
+    { "name": "The ICP", "items": [
+      "Speaks directly to the ICP (or one of the four types)",
+      "The ICP could do this this week",
       "Ends with one clear action, not a list of options"
     ]},
     { "name": "Brand", "items": [

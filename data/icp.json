@@ -1,6 +1,6 @@
 {
-  "name": "Sam",
-  "oneLiner": "Sam is building something of their own and wants AI to actually help them get there.",
+  "name": "The ICP",
+  "oneLiner": "The ICP is building something of their own and wants AI to actually help them get there.",
   "profile": [
     { "label": "Age", "value": "22 to 38" },
     { "label": "Situation", "value": "Freelancer, side-hustler, solo founder or owner of a tiny business (1 to 5 people)" },
@@ -52,5 +52,5 @@
     "People who just want AI news and entertainment",
     "Anyone looking for get-rich-quick shortcuts"
   ],
-  "test": "Could Sam use this this week to earn money, save time or move something forward?"
+  "test": "Could the ICP use this this week to earn money, save time or move something forward?"
 }
