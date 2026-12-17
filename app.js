@@ -659,9 +659,9 @@ function engine() {
 function renderVision() {
   const v = items["vision-draft"] || {};
   const sections = data.life.vision || [];
-  return block("The engine", "Input in. Time does the rest.", engine()) + (sections.length ? sections.map((x) => block(x.kicker, x.title, `<p class="big">${esc(x.text)}</p>`)).join("") :
+  return block("The engine", "Input in. Time does the rest.", engine()) + (sections.length ? sections.map((x) => block(x.kicker, x.title, `<div class="glass card"><p class="big" style="margin:0">${esc(x.text)}</p></div>`)).join("") :
     block("Coming soon", "Your vision, in your words", `<div class="glass empty-state"><p class="muted" style="margin:0">Write it below first: why you're doing this, who you're becoming, what life looks like when it works, and what to remember when doubt hits. Then Claude shapes it into this page.</p></div>`)) +
-    block("Your draft", "Write it raw", `<div class="glass card"><textarea class="input vision-text" id="vision-text" placeholder="Why am I doing this? What does it look like when it works? What do I need to hear when I want to quit?">${esc(v.text || "")}</textarea>
+    block("Your draft", sections.length ? "Add to it any time" : "Write it raw", `<div class="glass card"><textarea class="input vision-text" id="vision-text" placeholder="Why am I doing this? What does it look like when it works? What do I need to hear when I want to quit?">${esc(v.text || "")}</textarea>
       <div class="row"><button class="btn primary" id="vision-save">Save</button><span class="small muted" id="vision-msg">${v.updated ? "Saved " + esc(day(v.updated)) : ""}</span></div></div>`);
 }
 function bindVision() {
