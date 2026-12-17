@@ -11,7 +11,7 @@ const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", mon
 const CHECK_KEY = "branding-checklist-v1";
 
 const FILES = ["posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
-const MAIN = ["today", "content", "spark", "opportunities", "inspiration", "news", "analytics"];
+const MAIN = ["today", "content", "spark", "data", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "checklist"];
 const VIEWS = [...MAIN, ...LIFE, ...FOUND];
@@ -19,6 +19,7 @@ const data = {};
 const state = {};
 
 const HERO = {
+  data: ["Data", "Follow the <em>numbers</em>.", "Everything you tick, log and post, turned into what's working, the holes, and what to double down on."],
   today: ["", "", ""],
   vision: ["Life · Vision", "Why I'm <em>doing this</em>.", "Come back here when doubt hits or you drift off track."],
   goals: ["Life · Goals", "2027, <em>on purpose</em>.", "Where the year is going, quarter by quarter."],
@@ -463,7 +464,18 @@ function renderToday() {
   const today3 = todaysPosts();
   const postedN = today3.filter((p) => postDone(p.id)).length;
 
-  return block("", "", `<div class="kpis">
+  const now = new Date(), wake = new Date(now), bed = new Date(now);
+  wake.setHours(4, 0, 0, 0); bed.setHours(21, 0, 0, 0);
+  const dayPct = Math.max(0, Math.min(100, (now - wake) / (bed - wake) * 100));
+  const hoursLeft = Math.max(0, (bed - now) / 36e5);
+  const vision = data.life.vision || [];
+  const lines = vision.length ? vision.map((v) => v.text) : data.spark.positions;
+  const line = lines[Math.floor(Date.now() / 864e5) % lines.length];
+  return block("", "", `<div class="glass card dayband">
+      ${ring(dayPct, "of the day", hoursLeft > 0 ? hoursLeft.toFixed(1) + "h to 21:00" : "Bed by 21:00")}
+      ${ring(score, "done", `${allHabits().filter((h) => habitDone(k, h.id)).length}/${allHabits().length} habits`)}
+      <blockquote class="dayline"><span class="mono">Today's line</span><p>${esc(line)}</p></blockquote>
+    </div>`) + block("", "", `<div class="kpis">
       <div class="glass kpi"><p class="l" style="margin:0">Day score</p><div class="v">${score}<span class="unit">%</span></div><div class="meter"><i style="width:${score}%"></i></div></div>
       <div class="glass kpi"><p class="l" style="margin:0">Training</p><div class="v sm">${esc(s?.session || "Rest")}</div><p class="muted small" style="margin:6px 0 0">${esc(s?.focus || "")}</p></div>
       <div class="glass kpi"><p class="l" style="margin:0">Sleep plan</p><div class="v sm">${esc(sl.wake)} <span class="muted">→</span> ${esc(sl.bed)}</div><p class="muted small" style="margin:6px 0 0">Phone down ${esc(sl.phoneDown)}</p></div>
@@ -551,6 +563,7 @@ function bindGoals() {
     const id = b.dataset.folSave, v = Number($(`[data-fol="${id}"]`).value);
     if (!(v >= 0)) return;
     await putItem({ id: "followers-" + id, kind: "followers", count: v, created: new Date().toISOString() });
+    await putItem({ id: "flog-" + id + "-" + dkey(), kind: "flog", platform: id, count: v, date: dkey(), created: new Date().toISOString() });
     render();
   }));
 }
@@ -601,8 +614,247 @@ function bindVision() {
   });
 }
 
+// ---------- Data: everything you tick or type becomes history, then insight ----------
+const TRACK_START = "2026-12-18";
+const keyToDate = (k) => new Date(k + "T12:00:00");
+function daysBetween(fromKey, toKey) {
+  const out = []; let d = keyToDate(fromKey); const end = keyToDate(toKey);
+  while (d <= end) { out.push(dkey(d)); d = addDays(d, 1); }
+  return out;
+}
+const trackedDays = () => dkey() < TRACK_START ? [] : daysBetween(TRACK_START, dkey());
+const postsDoneOn = (k) => byKind("pdone").filter((x) => x.date === k);
+const habitPct = (k) => { const hs = allHabits(); return Math.round(hs.filter((h) => habitDone(k, h.id)).length / hs.length * 100); };
+// a day's score from the record: habits plus posts out (target 3)
+function scoreOn(k) {
+  const hs = allHabits();
+  const h = hs.filter((x) => habitDone(k, x.id)).length;
+  const p = Math.min(3, postsDoneOn(k).length);
+  return Math.round((h + p) / (hs.length + 3) * 100);
+}
+const avg = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+const pct = (n) => Math.round(n) + "%";
+
+function followerSeries(pid) {
+  const logs = byKind("flog").filter((x) => x.platform === pid).sort((a, b) => a.date.localeCompare(b.date));
+  const byDay = {}; logs.forEach((x) => { byDay[x.date] = x.count; });
+  return Object.entries(byDay).map(([date, v]) => ({ date, v }));
+}
+function projectTo(series, target) {
+  if (series.length < 2) return null;
+  const a = series[0], b = series[series.length - 1];
+  const days = (keyToDate(b.date) - keyToDate(a.date)) / 864e5;
+  const perDay = days > 0 ? (b.v - a.v) / days : 0;
+  if (perDay <= 0) return { perDay, date: null };
+  return { perDay, date: addDays(keyToDate(b.date), Math.ceil((target - b.v) / perDay)) };
+}
+
+// the insight engine: rule-based reads on your own data
+function insights() {
+  const out = [];
+  const days = trackedDays();
+  const past = days.filter((k) => k < dkey());
+  const need = (n, what) => out.push({ kind: "wait", title: what, text: `Needs ${n} more day${n === 1 ? "" : "s"} of data.` });
+
+  // posting pace
+  const plan = postList();
+  const posted = byKind("pdone").length;
+  if (days.length) {
+    const expected = Math.min(plan.length, days.length * 3 - (dkey() >= TRACK_START ? 3 - Math.min(3, postsDoneOn(dkey()).length) : 0));
+    const diff = posted - Math.max(0, expected);
+    out.push(diff >= 0
+      ? { kind: "win", title: "Posting pace", text: `On pace: ${posted} posts out from ${days.length} day${days.length > 1 ? "s" : ""} tracked.` }
+      : { kind: "hole", title: "Posting pace", text: `${-diff} post${diff < -1 ? "s" : ""} behind plan. The queue has rolled forward, so the order is safe, but the year's total is slipping.` });
+  }
+
+  // pillar mix vs target
+  const done = byKind("pdone").map((x) => plan.find((p) => p.id === x.post)).filter(Boolean);
+  if (done.length >= 9) {
+    const target = Object.fromEntries(data.content.pillars.map((p) => [p.name, p.share]));
+    const gaps = Object.keys(target).map((n) => ({ n, got: done.filter((p) => p.pillar === n).length / done.length * 100, want: target[n] })).sort((a, b) => (a.got - a.want) - (b.got - b.want));
+    const g = gaps[0];
+    if (g.want - g.got > 8) out.push({ kind: "hole", title: "Pillar mix", text: `${g.n} is ${pct(g.got)} of what you've posted vs ${g.want}% planned. You're skipping it more than the others.` });
+    else out.push({ kind: "win", title: "Pillar mix", text: "What you've posted matches the planned mix." });
+  } else if (days.length) need(Math.ceil((9 - done.length) / 3), "Pillar mix");
+
+  // habits: strongest and weakest over the last 14 days
+  const last14 = past.slice(-14);
+  if (last14.length >= 5) {
+    const rates = allHabits().map((h) => ({ h, r: last14.filter((k) => habitDone(k, h.id)).length / last14.length * 100 })).sort((a, b) => b.r - a.r);
+    out.push({ kind: "win", title: "Strongest habits", text: rates.slice(0, 3).map((x) => `${x.h.name} (${pct(x.r)})`).join(", ") + "." });
+    const weak = rates.slice(-3).reverse();
+    out.push({ kind: "hole", title: "Weakest habits", text: weak.map((x) => `${x.h.name} (${pct(x.r)})`).join(", ") + ". Fix one of these before adding anything new." });
+  } else if (days.length) need(5 - last14.length, "Habit strengths and gaps");
+
+  // weekday pattern
+  const last28 = past.slice(-28);
+  if (last28.length >= 14) {
+    const by = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ d, s: avg(last28.filter((k) => keyToDate(k).getDay() === d).map(scoreOn)) }));
+    const best = by.reduce((a, b) => (b.s > a.s ? b : a)), worst = by.reduce((a, b) => (b.s < a.s ? b : a));
+    out.push({ kind: "double", title: "Weekly rhythm", text: `${WEEKDAYS[best.d]}s are your best days (${pct(best.s)}); ${WEEKDAYS[worst.d]}s your worst (${pct(worst.s)}). Plan the hardest filming for ${WEEKDAYS[best.d]}s.` });
+  } else if (days.length) need(14 - last28.length, "Weekly rhythm");
+
+  // sleep → next day
+  const pairs = past.slice(0, -1).map((k, i) => ({ bed: habitDone(k, "bed"), next: scoreOn(past[i + 1]) }));
+  const withBed = pairs.filter((p) => p.bed).map((p) => p.next), noBed = pairs.filter((p) => !p.bed).map((p) => p.next);
+  if (withBed.length >= 3 && noBed.length >= 3) {
+    const d = avg(withBed) - avg(noBed);
+    out.push({ kind: d > 0 ? "double" : "hole", title: "Sleep and the next day", text: `After nights in bed by 21:00, your next-day score averages ${pct(avg(withBed))} vs ${pct(avg(noBed))} otherwise.${d > 5 ? " The early night is doing real work. Protect it." : ""}` });
+  } else if (past.length) need(Math.max(1, 6 - pairs.length), "Sleep and the next day");
+
+  // early start → posting
+  const wakeDays = past.filter((k) => habitDone(k, "wake")), lateDays = past.filter((k) => !habitDone(k, "wake"));
+  if (wakeDays.length >= 3 && lateDays.length >= 3) {
+    out.push({ kind: "double", title: "The 4:00 start", text: `On 4:00 days you post ${avg(wakeDays.map((k) => postsDoneOn(k).length)).toFixed(1)} videos on average, vs ${avg(lateDays.map((k) => postsDoneOn(k).length)).toFixed(1)} on later starts.` });
+  }
+
+  // to-dos
+  const todos = byKind("todo");
+  if (todos.length >= 5) {
+    const recent = todos.filter((t) => t.date >= dkey(addDays(new Date(), -7)));
+    const rate = recent.length ? recent.filter((t) => t.done).length / recent.length * 100 : 0;
+    const open = todos.filter((t) => !t.done).sort((a, b) => a.date.localeCompare(b.date));
+    const oldest = open[0] ? Math.round((new Date() - keyToDate(open[0].date)) / 864e5) : 0;
+    out.push({ kind: rate >= 70 ? "win" : "hole", title: "To-dos", text: `${pct(rate)} of this week's tasks done.${oldest >= 3 ? ` "${open[0].text}" has been carried for ${oldest} days: do it, delegate it or delete it.` : ""}` });
+  }
+
+  // training
+  const wk = Array.from({ length: 7 }, (_, i) => dkey(addDays(weekStart(), i))).filter((k) => k <= dkey() && k >= TRACK_START);
+  if (wk.length) {
+    const t = wk.filter((k) => habitDone(k, "train")).length;
+    out.push({ kind: t >= wk.length - 1 ? "win" : "hole", title: "Training this week", text: `${t} of ${wk.length} sessions done.` });
+  }
+
+  // followers
+  data.life.goals.platforms.forEach((p) => {
+    const s = followerSeries(p.id);
+    const pr = projectTo(s, p.target);
+    if (pr?.date) out.push({ kind: pr.date <= new Date("2027-12-31") ? "win" : "hole", title: `${p.name} growth`, text: `+${pr.perDay.toFixed(1)} a day. At this rate you reach ${fmt(p.target)} around ${pr.date.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}.` });
+    else if (s.length < 2) out.push({ kind: "wait", title: `${p.name} growth`, text: "Log your follower count on Goals at least twice to see a projection." });
+  });
+
+  // opportunities and ideas
+  const opps = byKind("opp");
+  const stale = opps.filter((o) => !["Won", "Passed"].includes(o.status) && (new Date() - new Date(o.updated || o.created)) / 864e5 > 7);
+  if (stale.length) out.push({ kind: "hole", title: "Opportunities going cold", text: `${stale.length} haven't moved in over a week: ${stale.slice(0, 3).map((o) => o.name).join(", ")}.` });
+  const ideas = byKind("idea");
+  if (ideas.length >= 5) out.push({ kind: "double", title: "Ideas", text: `${ideas.length} saved, ${ideas.filter((i) => i.done).length} made. ${ideas.filter((i) => !i.done).length > 10 ? "Plenty in the bank: pick one Spark idea a week." : ""}` });
+
+  // Buffer
+  const a = data.analytics.totals;
+  if (a.posts > 0) out.push({ kind: "double", title: "Views per post", text: `${fmt(Math.round(a.views / a.posts))} views per post over the last 30 days (Buffer).` });
+  return out;
+}
+
+// ---------- tiny SVG charts ----------
+function heatmap() {
+  const start = keyToDate(TRACK_START), end = new Date("2027-12-31T12:00:00");
+  const first = addDays(start, -((start.getDay() + 6) % 7));
+  const cells = []; let d = new Date(first), col = 0;
+  const today = dkey();
+  while (d <= end) {
+    const k = dkey(d), row = (d.getDay() + 6) % 7;
+    if (row === 0 && d > first) col++;
+    const inRange = k >= TRACK_START;
+    const s = inRange && k <= today ? scoreOn(k) : null;
+    const fill = s === null ? (inRange ? "rgba(30,22,14,.05)" : "transparent") : s === 0 ? "rgba(30,22,14,.08)" : `rgba(242,106,27,${(0.18 + s / 100 * 0.82).toFixed(2)})`;
+    cells.push(`<rect x="${col * 13}" y="${row * 13}" width="10" height="10" rx="2.5" fill="${fill}"${k === today ? ' stroke="#15120f" stroke-width="1.2"' : ""}><title>${k}${s !== null ? ": " + s + "%" : ""}</title></rect>`);
+    d = addDays(d, 1);
+  }
+  const w = (col + 1) * 13;
+  const months = []; let m = new Date(2027, 0, 1);
+  while (m <= end) { const c = Math.floor((m - first) / 864e5 / 7); months.push(`<text x="${c * 13}" y="-6">${m.toLocaleDateString("en-GB", { month: "short" })}</text>`); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
+  return `<svg class="heat" viewBox="0 -16 ${w} ${7 * 13 + 16}" preserveAspectRatio="xMinYMin meet">${months.join("")}${cells.join("")}</svg>`;
+}
+function bars(rows, { max = 100, unit = "%", target } = {}) {
+  return `<div class="bars">${rows.map((r) => `<div class="barrow"><span class="bl">${esc(r.label)}</span><span class="bt"><i style="width:${Math.max(0, Math.min(100, r.v / max * 100))}%"></i>${target !== undefined ? `<b style="left:${target / max * 100}%"></b>` : r.target !== undefined ? `<b style="left:${r.target / max * 100}%"></b>` : ""}</span><span class="bv mono" data-count="${Math.round(r.v)}" data-unit="${unit}">${Math.round(r.v)}${unit}</span></div>`).join("")}</div>`;
+}
+function lineChart(points, { target, h = 150 } = {}) {
+  if (points.length < 2) return `<p class="muted small">Log at least two values to draw a line.</p>`;
+  const W = 600, xs = points.map((p) => keyToDate(p.date).getTime()), ys = points.map((p) => p.v);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), yMax = Math.max(...ys, 1) * 1.15;
+  const X = (x) => (x1 === x0 ? 0 : (x - x0) / (x1 - x0) * W), Y = (y) => h - y / yMax * h;
+  const path = points.map((p, i) => `${i ? "L" : "M"}${X(keyToDate(p.date).getTime()).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
+  return `<svg class="line" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none"><path d="${path} L${W},${h} L0,${h} Z" fill="url(#lg)" opacity=".5"/><path d="${path}" fill="none" stroke="#f26a1b" stroke-width="2.5" vector-effect="non-scaling-stroke"/><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f26a1b" stop-opacity=".35"/><stop offset="1" stop-color="#f26a1b" stop-opacity="0"/></linearGradient></defs></svg>`;
+}
+function ring(pctVal, label, sub) {
+  const r = 52, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, pctVal)) / 100);
+  return `<div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="${r}" class="ring-bg"/><circle cx="64" cy="64" r="${r}" class="ring-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${off.toFixed(1)}"/></svg><div class="ring-t"><b data-count="${Math.round(pctVal)}" data-unit="%">${Math.round(pctVal)}%</b><span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div></div>`;
+}
+
+function renderData() {
+  const days = trackedDays();
+  const past = days.filter((k) => k < dkey());
+  const all = postList();
+  const ins = insights();
+  const group = (k) => ins.filter((x) => x.kind === k);
+  const insCard = (x) => `<div class="glass card ins ${x.kind}"><span class="tag">${esc(x.title)}</span><p>${esc(x.text)}</p></div>`;
+  const avgScore = past.length ? avg(past.slice(-7).map(scoreOn)) : 0;
+  const posted = byKind("pdone").length;
+  const totalFollowers = data.life.goals.platforms.reduce((s, p) => s + Number(items["followers-" + p.id]?.count || 0), 0);
+  const last14 = (past.length ? past : days).slice(-14);
+  const plan = all;
+  const done = byKind("pdone").map((x) => plan.find((p) => p.id === x.post)).filter(Boolean);
+  const last30 = daysBetween(dkey(addDays(new Date(), -29)), dkey());
+
+  return block("Since " + day(TRACK_START + "T12:00:00"), "The numbers", `<div class="kpis">
+      <div class="glass kpi"><p class="l" style="margin:0">Days tracked</p><div class="v" data-count="${days.length}">${days.length}</div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">7-day avg score</p><div class="v"><span data-count="${Math.round(avgScore)}">${Math.round(avgScore)}</span><span class="unit">%</span></div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Posts out</p><div class="v"><span data-count="${posted}">${posted}</span><span class="unit">/ ${all.length}</span></div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Followers</p><div class="v" data-count="${totalFollowers}">${fmt(totalFollowers)}</div></div></div>`) +
+    block("What the data says", "Insights", `
+      <div class="ins-cols">
+        <div><p class="mono col-h win">Working</p>${group("win").map(insCard).join("") || `<p class="muted small">Nothing yet.</p>`}</div>
+        <div><p class="mono col-h hole">Holes</p>${group("hole").map(insCard).join("") || `<p class="muted small">Nothing yet.</p>`}</div>
+        <div><p class="mono col-h double">Double down</p>${group("double").map(insCard).join("") || `<p class="muted small">Nothing yet.</p>`}</div>
+      </div>
+      ${group("wait").length ? `<div class="glass card waits"><span class="tag">Unlocks as you go</span>${list(group("wait").map((x) => x.title + ": " + x.text))}</div>` : ""}`, "Rules that read your own ticks, logs and numbers every time you open this page. The more you fill in, the sharper it gets.") +
+    block("2027", "Every day of the year", `<div class="glass card heat-wrap">${heatmap()}<div class="heat-key mono"><span>Less</span>${[0.18, 0.45, 0.7, 1].map((o) => `<i style="background:rgba(242,106,27,${o})"></i>`).join("")}<span>More</span></div></div>`, "Each square is a day's score: habits ticked plus posts out.") +
+    block("Habits", "Last 14 days", `<div class="glass card">${bars(allHabits().map((h) => ({ label: h.name, v: last14.length ? last14.filter((k) => habitDone(k, h.id)).length / last14.length * 100 : 0 })), { target: 80 })}</div>`, "The line marks 80%: the bar for a habit that's actually a habit.") +
+    `<div class="grid g2">
+      ${block("Rhythm", "By weekday", `<div class="glass card">${bars([1, 2, 3, 4, 5, 6, 0].map((d) => ({ label: WEEKDAYS[d].slice(0, 3), v: avg(past.slice(-28).filter((k) => keyToDate(k).getDay() === d).map(scoreOn)) })))}</div>`)}
+      ${block("Content", "Mix: posted vs plan", `<div class="glass card">${bars(data.content.pillars.map((p) => ({ label: p.name, v: done.length ? done.filter((x) => x.pillar === p.name).length / done.length * 100 : 0, target: p.share })))}</div>`)}
+    </div>` +
+    block("Output", "Posts per day, last 30 days", `<div class="glass card">${(() => { const vals = last30.map((k) => postsDoneOn(k).length); return `<div class="cols">${vals.map((v, i) => `<i style="height:${v / 3 * 100}%" title="${last30[i]}: ${v}"></i>`).join("")}<b class="target" style="bottom:100%"></b></div><div class="cols-x mono"><span>${day(last30[0] + "T12:00:00")}</span><span>Today</span></div>`; })()}</div>`, "Target: 3 a day.") +
+    block("Audience", "Followers over time", `<div class="grid g3">${data.life.goals.platforms.map((p) => { const s = followerSeries(p.id); const last = s[s.length - 1]?.v || 0; return `<div class="glass card"><span class="tag">${esc(p.name)}</span><div class="v-big">${fmt(last)}<small> / ${fmt(p.target)}</small></div>${lineChart(s)}</div>`; }).join("")}</div>`, "Log your counts on Goals. Every update adds a point.");
+}
+function bindData() {}
+
+// ---------- alive: count-ups and rings ----------
+function animateNumbers() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $$("[data-count]").forEach((el) => {
+    const to = Number(el.dataset.count), unit = el.dataset.unit || "";
+    if (still || !to) return;
+    const t0 = performance.now(), dur = 700;
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * e)) + unit; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  requestAnimationFrame(() => $$(".ring-fg").forEach((c) => { c.style.strokeDashoffset = c.dataset.off; }));
+}
+
+// ---------- the data strip under the nav ----------
+function renderStrip() {
+  const k = dkey();
+  const hs = allHabits();
+  const goals = data.life.goals.platforms;
+  const fol = goals.reduce((s, p) => s + Number(items["followers-" + p.id]?.count || 0), 0);
+  const best = Math.max(0, ...hs.map((h) => streak(h.id)));
+  const toYearEnd = Math.ceil((new Date("2027-12-31T23:59:59") - new Date()) / 864e5);
+  const doy = new Date() >= new Date("2027-01-01") ? `DAY ${Math.floor((new Date() - new Date("2027-01-01")) / 864e5) + 1}/365` : `T−${Math.ceil((new Date("2027-01-01") - new Date()) / 864e5)}D TO 2027`;
+  $("#strip").innerHTML = [
+    ["●", doy],
+    ["SCORE", scoreOn(k) + "%"],
+    ["HABITS", `${hs.filter((h) => habitDone(k, h.id)).length}/${hs.length}`],
+    ["POSTS", `${Math.min(3, postsDoneOn(k).length)}/3`],
+    ["STREAK", best + "D"],
+    ["FOLLOWERS", fmt(fol) + "/30K"],
+    ["2027 LEFT", toYearEnd + "D"],
+  ].map(([a, b]) => `<span><em>${esc(a)}</em> ${esc(b)}</span>`).join("");
+}
+
 // ---------- routing ----------
-const RENDER = { spark: renderSpark, today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
+const RENDER = { data: renderData, spark: renderSpark, today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
 const BIND = { spark: bindSpark, today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
 
 function render() {
@@ -626,34 +878,18 @@ function render() {
   $("#hero-sub").textContent = s || (view === "brand" ? data.brand.subline : view === "icp" ? data.icp.oneLiner : "");
   $("#main").innerHTML = `<div class="view">${RENDER[view]()}</div>`;
   BIND[view]?.();
+  renderStrip();
+  animateNumbers();
   $$("[data-del]").forEach((b) => b.addEventListener("click", async () => { await dropItem(b.dataset.del); render(); }));
 }
 
-// light follows the pointer across glass
-function initLight() {
-  let raf = 0;
-  document.addEventListener("pointermove", (e) => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      $$(".glass").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > innerHeight + 200) return;
-        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        el.style.setProperty("--my", `${e.clientY - r.top}px`);
-      });
-    });
-  }, { passive: true });
-}
-
-// background lights drift at different speeds as you scroll, and lean slightly towards the pointer
+// background lights drift at different speeds as you scroll; the grid stays still
 function initParallax() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const blobs = [...document.querySelectorAll(".blob")];
-  let px = 0, py = 0, raf = 0;
-  const draw = () => { raf = 0; const y = scrollY; blobs.forEach((b) => { const d = +b.dataset.depth; b.style.transform = `translate3d(0, ${-y * d}px, 0)`; }); };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  addEventListener("scroll", ask, { passive: true });
+  let raf = 0;
+  const draw = () => { raf = 0; const y = scrollY; blobs.forEach((b) => { b.style.transform = `translate3d(0, ${-y * +b.dataset.depth}px, 0)`; }); };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
   draw();
 }
 
@@ -691,7 +927,6 @@ function initMenu() {
     return;
   }
   initMenu();
-  initLight();
   initParallax();
   window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
   render();
