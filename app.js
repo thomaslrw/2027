@@ -44,7 +44,17 @@ const STORE_KEY = "branding-items-v1";
 const sync = { sb: null, user: null };
 let items = loadItems();
 function loadItems() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
-function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } }
+function saveLocal() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+  catch {
+    // storage full (journal photos): keep only the last 7 photos on this device; all of them stay in sync when signed in
+    try {
+      const keep = new Set(Object.values(items).filter((i) => i.kind === "journal" && i.photo).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7).map((i) => i.id));
+      const lite = Object.fromEntries(Object.entries(items).map(([k, v]) => [k, v.kind === "journal" && v.photo && !keep.has(k) ? { ...v, photo: "" } : v]));
+      localStorage.setItem(STORE_KEY, JSON.stringify(lite));
+    } catch { /* storage unavailable */ }
+  }
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const byKind = (k) => Object.values(items).filter((i) => i.kind === k && !i.deleted).sort((x, y) => (y.created || "").localeCompare(x.created || ""));
 
@@ -502,6 +512,7 @@ function renderToday() {
       <div>${block("Habits", "The daily checklist", data.life.habits.map((g) => `<div class="glass card habit-group"><span class="tag">${esc(g.group)}</span>
           <div class="checks">${g.items.map((h) => `<label title="${esc(h.why)}"><input type="checkbox" data-habit="${esc(h.id)}" ${habitDone(k, h.id) ? "checked" : ""}><span>${esc(h.id === "train" && s ? "Train: " + s.session : h.name)}${streak(h.id) > 1 ? ` <b class="streak">${streak(h.id)}🔥</b>` : ""}</span></label>`).join("")}</div></div>`).join(""))}</div>
     </div>` +
+    journalBlock(k) +
     (new Date().getDay() === 0 ? block("Sunday", "Time for the weekly review", `<a class="btn primary" href="#review">Open the review</a>`) : "");
 }
 function bindToday() {
@@ -519,9 +530,47 @@ function bindToday() {
     it.done = c.checked; it.doneDate = c.checked ? k : null; await putItem(it); render();
   }));
   $$("[data-tpost]").forEach((c) => c.addEventListener("change", () => togglePost(c.dataset.tpost)));
+  bindJournal(k);
   $$("[data-habit]").forEach((c) => c.addEventListener("change", async () => {
     const rec = dayRec(k); rec.habits = { ...(rec.habits || {}), [c.dataset.habit]: c.checked }; if (c.checked) rec.times = { ...(rec.times || {}), [c.dataset.habit]: new Date().toISOString() }; await putItem(rec); render();
   }));
+}
+
+
+// ---------- Journal: text or a photo of the page, plus how the day felt ----------
+const journalOn = (k) => items["journal-" + k];
+function journalBlock(k) {
+  const j = journalOn(k) || {};
+  const feel = ["Rough", "Meh", "OK", "Good", "Great"];
+  return block("End of day", "Journal", `<div class="glass card journal">
+    <p class="small muted" style="margin:0 0 10px">How did today feel?</p>
+    <div class="feel">${feel.map((f, i) => `<button class="btn sm ${j.feel === i + 1 ? "sel" : ""}" data-feel="${i + 1}">${i + 1} · ${f}</button>`).join("")}</div>
+    <textarea class="input jtext" id="j-text" placeholder="What did you do, what got in the way, what did you notice? Or upload a photo of your journal page below.">${esc(j.text || "")}</textarea>
+    <div class="row">
+      <label class="btn sm" style="cursor:pointer">${j.photo ? "Replace photo" : "Upload journal photo"}<input type="file" id="j-photo" accept="image/*" hidden></label>
+      <button class="btn primary sm" id="j-save">Save</button>
+      <span class="small muted" id="j-msg">${j.updated ? "Saved " + new Date(j.updated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+    </div>
+    ${j.photo ? `<div class="jphoto"><img src="${j.photo}" alt="Journal page for ${esc(k)}"><button class="btn sm ghost" id="j-rmphoto">Remove photo</button></div>` : ""}
+  </div>`, "Saving ticks the Journal habit. How the day felt becomes a data point next to your output and sleep.");
+}
+function shrinkImage(file, max = 1200) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const sc = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.62)); };
+    img.onerror = rej; img.src = url;
+  });
+}
+async function saveJournal(k, patch) {
+  const j = { id: "journal-" + k, kind: "journal", date: k, created: journalOn(k)?.created || new Date().toISOString(), ...(journalOn(k) || {}), ...patch };
+  await putItem(j);
+  if (j.text || j.photo) { const rec = dayRec(k); if (!rec.habits?.journal) { rec.habits = { ...(rec.habits || {}), journal: true }; rec.times = { ...(rec.times || {}), journal: new Date().toISOString() }; await putItem(rec); } }
+}
+function bindJournal(k) {
+  $$("[data-feel]").forEach((b) => b.addEventListener("click", async () => { await saveJournal(k, { feel: Number(b.dataset.feel), text: $("#j-text").value }); render(); }));
+  $("#j-save")?.addEventListener("click", async () => { await saveJournal(k, { text: $("#j-text").value }); render(); });
+  $("#j-photo")?.addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; $("#j-msg").textContent = "Saving photo…"; try { await saveJournal(k, { photo: await shrinkImage(f), text: $("#j-text").value }); render(); } catch { $("#j-msg").textContent = "Couldn't read that image"; } });
+  $("#j-rmphoto")?.addEventListener("click", async () => { await saveJournal(k, { photo: "" }); render(); });
 }
 
 // ---------- Habits ----------
@@ -765,9 +814,9 @@ function weekReport() {
   return { more, fix, exp };
 }
 function csvExport() {
-  const rows = [["date", "score", "habits_pct", "posts", "first_activity", "last_activity", "woke_tick", "bed_tick", "sleep_hours", "sleep_score"]];
+  const rows = [["date", "score", "habits_pct", "posts", "first_activity", "last_activity", "woke_tick", "bed_tick", "sleep_hours", "sleep_score", "feel", "journaled"]];
   const sl = Object.fromEntries(nights().map((n) => [n.date, n]));
-  trackedDays().forEach((k) => { const a = activityOn(k); rows.push([k, scoreOn(k), habitPct(k), postsDoneOn(k).length, a ? hhmm(a.first) : "", a ? hhmm(a.last) : "", hhmm(tickTime(k, "wake")), hhmm(tickTime(k, "bed")), sl[k]?.hours ?? "", sl[k]?.score ?? ""]); });
+  trackedDays().forEach((k) => { const a = activityOn(k); rows.push([k, scoreOn(k), habitPct(k), postsDoneOn(k).length, a ? hhmm(a.first) : "", a ? hhmm(a.last) : "", hhmm(tickTime(k, "wake")), hhmm(tickTime(k, "bed")), sl[k]?.hours ?? "", sl[k]?.score ?? "", journalOn(k)?.feel ?? "", journalOn(k)?.text || journalOn(k)?.photo ? 1 : 0]); });
   const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `2027-data-${dkey()}.csv`; a.click();
 }
@@ -898,6 +947,15 @@ function insights() {
     const bad = ns.filter((n) => n.hours < 7).map((n) => postsDoneOn(dkey(addDays(keyToDate(n.date), 0))).length);
     if (good.length >= 2 && bad.length >= 2 && avg(good) !== avg(bad)) out.push({ kind: avg(good) > avg(bad) ? "double" : "win", title: "Sleep and output", text: `After 7h+ nights you post ${avg(good).toFixed(1)} a day, after short nights ${avg(bad).toFixed(1)}.` });
   }
+
+  // journal: how the day felt vs output
+  const js = past.map((k) => ({ k, f: journalOn(k)?.feel })).filter((x) => x.f);
+  if (js.length >= 7) {
+    const hi = js.filter((x) => x.f >= 4).map((x) => postsDoneOn(x.k).length), lo = js.filter((x) => x.f <= 2).map((x) => postsDoneOn(x.k).length);
+    const feelAvg = avg(js.slice(-7).map((x) => x.f));
+    out.push({ kind: feelAvg >= 3.5 ? "win" : "hole", title: "How days feel", text: `Last 7 journaled days average ${feelAvg.toFixed(1)}/5.` });
+    if (hi.length >= 2 && lo.length >= 2) out.push({ kind: "double", title: "Feel and output", text: `Good days (4-5) average ${avg(hi).toFixed(1)} posts, rough days (1-2) ${avg(lo).toFixed(1)}. ${avg(hi) > avg(lo) ? "Output and mood move together: protect the routine that makes good days." : "You still ship on rough days. That's the me vs me battle being won."}` });
+  } else if (days.length) need(7 - js.length, "Mood vs output (rate your day in the journal)");
 
   return out;
 }

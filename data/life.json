@@ -57,13 +57,8 @@
         },
         {
           "id": "water-light",
-          "name": "Water and daylight",
-          "why": "Wakes the body up properly."
-        },
-        {
-          "id": "plan",
-          "name": "Plan the day",
-          "why": "Follow the plan, not emotions or urges. Set it before the day sets it for you."
+          "name": "Water first thing",
+          "why": "Rehydrate before coffee or the phone."
         }
       ]
     },
@@ -84,11 +79,6 @@
           "id": "engage",
           "name": "30 minutes engaging",
           "why": "Reply to every comment, leave real comments on 10 creators in your space."
-        },
-        {
-          "id": "outreach",
-          "name": "1 opportunity move",
-          "why": "One message, application or follow-up. Doors open slowly, so open one a day."
         }
       ]
     },
@@ -116,14 +106,14 @@
           "why": "Input that isn't a feed."
         },
         {
-          "id": "piano",
-          "name": "Piano 15 minutes",
-          "why": "Something that's yours, not content."
-        },
-        {
           "id": "meditate",
           "name": "Meditate 10 minutes",
           "why": "Calm head, better decisions."
+        },
+        {
+          "id": "journal",
+          "name": "Journal",
+          "why": "Type it or snap a photo at the bottom of Today. Ticks itself when you save."
         }
       ]
     },
@@ -134,11 +124,6 @@
           "id": "phone-down",
           "name": "Phone down at 19:00",
           "why": "Protects sleep and the 4:00 start."
-        },
-        {
-          "id": "review",
-          "name": "2-minute day review",
-          "why": "What worked, what didn't, tomorrow's first task."
         },
         {
           "id": "bed",
