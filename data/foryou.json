@@ -1,4 +1,115 @@
 {
-  "updated": null,
-  "items": []
+  "updated": "2026-12-17T20:30:00Z",
+  "items": [
+    {
+      "platform": "tiktok",
+      "id": "7717373525983513869",
+      "handle": "allenbutts.ai",
+      "url": "https://www.tiktok.com/@allenbutts.ai/video/7717373525983513869",
+      "views": 132200,
+      "outlier": 384.9,
+      "caption": "How ChatGPT sends customers to a wrap shop that never ran ads.",
+      "why": "A real local business and a concrete result in the first second, then the fix shown on screen. Exactly the kind of proof Sam wants."
+    },
+    {
+      "platform": "instagram",
+      "id": "Dgx28yeh4la",
+      "handle": "promptwithjonas",
+      "url": "https://www.instagram.com/reel/Dgx28yeh4la",
+      "views": 44200,
+      "outlier": 450.9,
+      "caption": "Copying a lead-finding workflow built on Reddit searches.",
+      "why": "\"I copied it\" turns someone else's claim into his own test. Borrow the testing frame, skip the income-claim hook."
+    },
+    {
+      "platform": "instagram",
+      "id": "DgpoQfkxqBE",
+      "handle": "taraphilipofficial",
+      "url": "https://www.instagram.com/reel/DgpoQfkxqBE",
+      "views": 25800,
+      "outlier": 183.2,
+      "caption": "A Claude-powered operating system that puts a founder's business on one page.",
+      "why": "Calls out one audience in the first line and just shows the tool working. Your own 2027 dashboard could be this video."
+    },
+    {
+      "platform": "tiktok",
+      "id": "7715872556305173774",
+      "handle": "andyfromthe313",
+      "url": "https://www.tiktok.com/@andyfromthe313/video/7715872556305173774",
+      "views": 183300,
+      "outlier": 209.0,
+      "caption": "A task manager built in Claude with agents running a small business.",
+      "why": "Clean text hook on black, then the build. Low effort, high curiosity: \"wait, you can do that?\""
+    },
+    {
+      "platform": "instagram",
+      "id": "DgqAoR6B0Ql",
+      "handle": "jtaylorthehistorian",
+      "url": "https://www.instagram.com/reel/DgqAoR6B0Ql",
+      "views": 210500,
+      "outlier": 169.3,
+      "caption": "A photographer handling emails and invoices on the go with an AI app.",
+      "why": "Lifestyle b-roll with the app shown in real use. A warm, Daniel Dalen-style way to make a practical tool feel like a life upgrade."
+    },
+    {
+      "platform": "instagram",
+      "id": "DgeYYuIIVRD",
+      "handle": "marcustan_____",
+      "url": "https://www.instagram.com/reel/DgeYYuIIVRD",
+      "views": 62700,
+      "outlier": 120.5,
+      "caption": "Claude skills that replace a CRM and lead tools.",
+      "why": "Split screen with face below and screen above, your exact layout. A bold claim backed by each skill shown working."
+    },
+    {
+      "platform": "instagram",
+      "id": "Dg_YFIHt2MI",
+      "handle": "forreest0",
+      "url": "https://www.instagram.com/reel/Dg_YFIHt2MI",
+      "views": 187600,
+      "outlier": 110.8,
+      "caption": "From a college idea built by hand to a factory making it.",
+      "why": "Then-and-now cuts compress a whole journey into 30 seconds. A strong template for your journey pillar."
+    },
+    {
+      "platform": "instagram",
+      "id": "DgpLKdDh88b",
+      "handle": "holisticsairs",
+      "url": "https://www.instagram.com/reel/DgpLKdDh88b",
+      "views": 270500,
+      "outlier": 90.9,
+      "caption": "Travelling to India to see her brand come to life.",
+      "why": "Opportunity as content: the trip is the payoff of the business. Save this for when doors start opening."
+    },
+    {
+      "platform": "instagram",
+      "id": "DgvlXQ0y28v",
+      "handle": "teti_makes",
+      "url": "https://www.instagram.com/reel/DgvlXQ0y28v",
+      "views": 127600,
+      "outlier": 52.1,
+      "caption": "Leaving a 10-year career to go all in on his own thing.",
+      "why": "A bold first line, then calm narration over real work. The going-all-in story you're living right now."
+    },
+    {
+      "platform": "instagram",
+      "id": "Dg2pAbRI8lb",
+      "handle": "chloebondbusiness",
+      "url": "https://www.instagram.com/reel/Dg2pAbRI8lb",
+      "views": 301300,
+      "outlier": 42.4,
+      "caption": "The full loop of a second-hand clothing side hustle.",
+      "why": "UK creator walking through every step of a real process. Proof that showing the whole workflow holds attention."
+    },
+    {
+      "platform": "tiktok",
+      "id": "7716188099503574285",
+      "handle": "user9816271623632",
+      "url": "https://www.tiktok.com/@user9816271623632/video/7716188099503574285",
+      "views": 248400,
+      "outlier": 144.7,
+      "caption": "Buying a failing business and the whole team quitting on day one.",
+      "why": "A story hook with stakes and a question (what happened next?). Good structure for your own setbacks."
+    }
+  ]
 }
