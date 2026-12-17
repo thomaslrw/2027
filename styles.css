@@ -100,7 +100,7 @@ a:hover { color: #fff; }
   background: radial-gradient(circle at 32% 28%, #fff 0 8%, #ffb27a 18%, var(--orange) 42%, #3a1203 78%);
   box-shadow: 0 0 18px rgba(255, 107, 26, 0.55), inset 0 -2px 4px rgba(0,0,0,.5);
 }
-.tabs { display: flex; align-items: center; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.tabs { display: flex; align-items: center; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; padding: 18px 6px; margin: -18px 0; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs > a, .more-btn {
   padding: 8px 14px; border-radius: 999px; color: var(--muted); font-size: 13.5px; white-space: nowrap;
