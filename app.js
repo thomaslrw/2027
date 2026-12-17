@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["presets", "posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts", "performance", "sleep"];
+const FILES = ["presets", "posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts", "performance", "sleep", "health"];
 const MAIN = ["today", "content", "spark", "data", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "presets", "checklist"];
