@@ -10,7 +10,7 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-GB", { notation: n >= 10000
 const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const CHECK_KEY = "branding-checklist-v1";
 
-const FILES = ["presets", "posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts"];
+const FILES = ["presets", "posts", "posts-archive", "spark", "foryou", "life", "brand", "icp", "content", "checklist", "inspiration", "opportunities", "ideas", "reels", "news", "analytics", "top-posts", "performance", "sleep"];
 const MAIN = ["today", "content", "spark", "data", "opportunities", "inspiration", "news", "analytics"];
 const LIFE = ["vision", "goals", "habits", "training", "review"];
 const FOUND = ["icp", "brand", "pillars", "presets", "checklist"];
@@ -520,7 +520,7 @@ function bindToday() {
   }));
   $$("[data-tpost]").forEach((c) => c.addEventListener("change", () => togglePost(c.dataset.tpost)));
   $$("[data-habit]").forEach((c) => c.addEventListener("change", async () => {
-    const rec = dayRec(k); rec.habits = { ...(rec.habits || {}), [c.dataset.habit]: c.checked }; await putItem(rec); render();
+    const rec = dayRec(k); rec.habits = { ...(rec.habits || {}), [c.dataset.habit]: c.checked }; if (c.checked) rec.times = { ...(rec.times || {}), [c.dataset.habit]: new Date().toISOString() }; await putItem(rec); render();
   }));
 }
 
@@ -700,8 +700,10 @@ const pct = (n) => Math.round(n) + "%";
 
 function followerSeries(pid) {
   const logs = byKind("flog").filter((x) => x.platform === pid).sort((a, b) => a.date.localeCompare(b.date));
-  const byDay = {}; logs.forEach((x) => { byDay[x.date] = x.count; });
-  return Object.entries(byDay).map(([date, v]) => ({ date, v }));
+  const byDay = {};
+  ((data.performance && data.performance.followerHistory) || []).filter((x) => x.platform === pid).forEach((x) => { byDay[x.date] = x.followers; });
+  logs.forEach((x) => { byDay[x.date] = x.count; });
+  return Object.entries(byDay).sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date, v }));
 }
 function projectTo(series, target) {
   if (series.length < 2) return null;
@@ -713,6 +715,63 @@ function projectTo(series, target) {
 }
 
 // the insight engine: rule-based reads on your own data
+
+// ---------- automatic signals: no typing needed ----------
+const hrs = (iso) => { const d = new Date(iso); return d.getHours() + d.getMinutes() / 60; };
+const hhmm = (h) => h == null || isNaN(h) ? "–" : `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60) % 60).padStart(2, "0")}`;
+function activityOn(k) {
+  const ts = [];
+  Object.values(items).forEach((it) => {
+    if (!it) return;
+    [it.created, it.updated].forEach((t) => { if (t && dkey(new Date(t)) === k) ts.push(hrs(t)); });
+    if (it.kind === "day" && it.times) Object.values(it.times).forEach((t) => { if (t && dkey(new Date(t)) === k) ts.push(hrs(t)); });
+  });
+  if (!ts.length) return null;
+  return { first: Math.min(...ts), last: Math.max(...ts) };
+}
+const tickTime = (k, id) => { const t = dayRec(k).times?.[id]; return t ? hrs(t) : null; };
+const postHours = () => byKind("pdone").filter((x) => x.created).map((x) => hrs(x.created));
+const perf = () => (data.performance && data.performance.posts) || [];
+const nights = () => (data.sleep && data.sleep.nights) || [];
+const words = (t) => new Set(String(t || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3));
+function matchPlan(caption) {
+  const cw = words(caption); let best = null, bestN = 1;
+  postList().forEach((p) => { const pw = words(p.title + " " + p.hook); let n = 0; pw.forEach((w) => { if (cw.has(w)) n++; }); if (n > bestN) { bestN = n; best = p; } });
+  return best;
+}
+function perfBy(field) {
+  const groups = {};
+  perf().forEach((x) => { const p = matchPlan(x.caption); const key = field === "hour" ? (x.published ? hhmm(Math.floor(hrs(x.published))) : null) : p?.[field]; if (!key) return; (groups[key] = groups[key] || []).push(Number(x.views || 0)); });
+  return Object.entries(groups).map(([label, vs]) => ({ label, v: avg(vs), n: vs.length })).sort((a, b) => b.v - a.v);
+}
+function timeChart(points, { target, lo = 2, hi = 12, h = 140 } = {}) {
+  if (points.length < 2) return `<p class="muted small">Fills in by itself as you tick things. Two days in, you'll see a line.</p>`;
+  const W = 600, n = points.length, X = (i) => n === 1 ? W / 2 : i / (n - 1) * (W - 20) + 10;
+  const clamp = (v) => Math.max(lo, Math.min(hi, v)), Y = (v) => (clamp(v) - lo) / (hi - lo) * (h - 20) + 10;
+  const path = points.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
+  const ty = target != null ? Y(target) : null;
+  return `<svg class="line" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none">${ty != null ? `<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" stroke="rgba(21,18,15,.3)" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>` : ""}<path d="${path}" fill="none" stroke="#f26a1b" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+    <div class="cols-x mono"><span>${hhmm(lo)} top</span><span>${target != null ? "dashed = plan " + hhmm(target) : ""}</span><span>${hhmm(hi)} bottom</span></div>`;
+}
+function weekReport() {
+  const ins = insights();
+  const pick = (k, n) => ins.filter((x) => x.kind === k).slice(0, n).map((x) => `${x.title}: ${x.text}`);
+  const more = [...pick("win", 2), ...pick("double", 2)].slice(0, 3);
+  const fix = pick("hole", 3);
+  const byP = perfBy("pillar"), byH = perfBy("hour");
+  let exp = "Film all three posts before 10:00 on two days this week and compare how the day feels and scores.";
+  if (byP.length > 1) exp = `Make 2 extra ${byP[0].label} posts this week: they average ${fmt(Math.round(byP[0].v))} views vs ${fmt(Math.round(byP[byP.length - 1].v))} for ${byP[byP.length - 1].label}.`;
+  else if (byH.length > 1) exp = `Post at ${byH[0].label} on three days this week: it's your best slot so far.`;
+  return { more, fix, exp };
+}
+function csvExport() {
+  const rows = [["date", "score", "habits_pct", "posts", "first_activity", "last_activity", "woke_tick", "bed_tick", "sleep_hours", "sleep_score"]];
+  const sl = Object.fromEntries(nights().map((n) => [n.date, n]));
+  trackedDays().forEach((k) => { const a = activityOn(k); rows.push([k, scoreOn(k), habitPct(k), postsDoneOn(k).length, a ? hhmm(a.first) : "", a ? hhmm(a.last) : "", hhmm(tickTime(k, "wake")), hhmm(tickTime(k, "bed")), sl[k]?.hours ?? "", sl[k]?.score ?? ""]); });
+  const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `2027-data-${dkey()}.csv`; a.click();
+}
+
 function insights() {
   const out = [];
   const days = trackedDays();
@@ -806,6 +865,40 @@ function insights() {
   // Buffer
   const a = data.analytics.totals;
   if (a.posts > 0) out.push({ kind: "double", title: "Views per post", text: `${fmt(Math.round(a.views / a.posts))} views per post over the last 30 days (Buffer).` });
+  // automatic: start time vs 04:00, late nights vs 19:00 phone down
+  const recent = past.slice(-14).map((k) => ({ k, a: activityOn(k), w: tickTime(k, "wake") })).filter((x) => x.a);
+  if (recent.length >= 5) {
+    const starts = recent.map((x) => x.w ?? x.a.first), mean = avg(starts);
+    out.push(mean <= 4.75
+      ? { kind: "win", title: "Start time", text: `You're actually starting around ${hhmm(mean)}. The 04:00 plan is real.` }
+      : { kind: "hole", title: "Start time", text: `Your day really starts around ${hhmm(mean)}, not 04:00. That's ${((mean - 4) * 60).toFixed(0)} minutes of the quiet hours gone. Fix the night before, not the alarm.` });
+    const late = recent.filter((x) => x.a.last >= 19.5).length;
+    if (late >= 3) out.push({ kind: "hole", title: "Phone down", text: `You were on the dashboard after 19:30 on ${late} of the last ${recent.length} days. Phone down at 19:00 is slipping.` });
+  } else if (days.length) need(5 - recent.length, "Start time and evenings");
+  // automatic: when posts get done
+  const ph = postHours();
+  if (ph.length >= 6) {
+    const early = ph.filter((h) => h < 12).length / ph.length;
+    out.push(early >= 0.6
+      ? { kind: "win", title: "Real work first", text: `${Math.round(early * 100)}% of your posts are done before midday. That's the plan working.` }
+      : { kind: "hole", title: "Real work first", text: `Only ${Math.round(early * 100)}% of posts are done before midday. The real work is drifting to later in the day.` });
+  }
+  // performance from vidIQ
+  const byP = perfBy("pillar"), byS = perfBy("slot"), byF = perfBy("format");
+  if (byP.length > 1) out.push({ kind: "double", title: "Best pillar", text: `${byP[0].label} averages ${fmt(Math.round(byP[0].v))} views per post, your best. ${byP[byP.length - 1].label} is lowest at ${fmt(Math.round(byP[byP.length - 1].v))}.` });
+  if (byS.length > 1) out.push({ kind: "double", title: "Best slot", text: `${byS[0].label} posts lead on views (${fmt(Math.round(byS[0].v))} average).` });
+  if (byF.length > 1) out.push({ kind: "double", title: "Best format", text: `"${byF[0].label}" is your strongest format so far.` });
+  if (!perf().length && posted >= 3) out.push({ kind: "wait", title: "Views per post", text: "Connect TikTok and Instagram in vidIQ and this starts reading real views every Monday." });
+  // sleep from Garmin
+  const ns = nights().filter((n) => n.date >= TRACK_START).slice(-14);
+  if (ns.length >= 5) {
+    const h = avg(ns.map((n) => Number(n.hours || 0)));
+    out.push(h >= 7 ? { kind: "win", title: "Sleep", text: `Averaging ${h.toFixed(1)}h a night over ${ns.length} nights.` } : { kind: "hole", title: "Sleep", text: `Averaging ${h.toFixed(1)}h a night. A 04:00 start needs 21:00 lights out to hold.` });
+    const good = ns.filter((n) => n.hours >= 7).map((n) => postsDoneOn(dkey(addDays(keyToDate(n.date), 0))).length);
+    const bad = ns.filter((n) => n.hours < 7).map((n) => postsDoneOn(dkey(addDays(keyToDate(n.date), 0))).length);
+    if (good.length >= 2 && bad.length >= 2 && avg(good) !== avg(bad)) out.push({ kind: avg(good) > avg(bad) ? "double" : "win", title: "Sleep and output", text: `After 7h+ nights you post ${avg(good).toFixed(1)} a day, after short nights ${avg(bad).toFixed(1)}.` });
+  }
+
   return out;
 }
 
@@ -865,6 +958,7 @@ function renderData() {
       <div class="glass kpi"><p class="l" style="margin:0">7-day avg score</p><div class="v"><span data-count="${Math.round(avgScore)}">${Math.round(avgScore)}</span><span class="unit">%</span></div></div>
       <div class="glass kpi"><p class="l" style="margin:0">Posts out</p><div class="v"><span data-count="${posted}">${posted}</span><span class="unit">/ ${all.length}</span></div></div>
       <div class="glass kpi"><p class="l" style="margin:0">Followers</p><div class="v" data-count="${totalFollowers}">${fmt(totalFollowers)}</div></div></div>`) +
+    sourcesBlock() + reportBlock() +
     block("What the data says", "Insights", `
       <div class="ins-cols">
         <div><p class="mono col-h win">Working</p>${group("win").map(insCard).join("") || `<p class="muted small">Nothing yet.</p>`}</div>
@@ -879,9 +973,67 @@ function renderData() {
       ${block("Content", "Mix: posted vs plan", `<div class="glass card">${bars(data.content.pillars.map((p) => ({ label: p.name, v: done.length ? done.filter((x) => x.pillar === p.name).length / done.length * 100 : 0, target: p.share })))}</div>`)}
     </div>` +
     block("Output", "Posts per day, last 30 days", `<div class="glass card">${(() => { const vals = last30.map((k) => postsDoneOn(k).length); return `<div class="cols">${vals.map((v, i) => `<i style="height:${v / 3 * 100}%" title="${last30[i]}: ${v}"></i>`).join("")}<b class="target" style="bottom:100%"></b></div><div class="cols-x mono"><span>${day(last30[0] + "T12:00:00")}</span><span>Today</span></div>`; })()}</div>`, "Target: 3 a day.") +
-    block("Audience", "Followers over time", `<div class="grid g3">${data.life.goals.platforms.map((p) => { const s = followerSeries(p.id); const last = s[s.length - 1]?.v || 0; return `<div class="glass card"><span class="tag">${esc(p.name)}</span><div class="v-big">${fmt(last)}<small> / ${fmt(p.target)}</small></div>${lineChart(s)}</div>`; }).join("")}</div>`, "Log your counts on Goals. Every update adds a point.");
+    perfBlock() + dayBlock() + sleepBlock() +
+    block("Audience", "Followers over time", `<div class="grid g3">${data.life.goals.platforms.map((p) => { const s = followerSeries(p.id); const last = s[s.length - 1]?.v || 0; return `<div class="glass card"><span class="tag">${esc(p.name)}</span><div class="v-big">${fmt(last)}<small> / ${fmt(p.target)}</small></div>${lineChart(s)}</div>`; }).join("")}</div>`, "Filled every Monday from vidIQ once your accounts are connected. You can still log counts on Goals.");
 }
-function bindData() {}
+function sourcesBlock() {
+  const P = data.performance || {}, S = data.sleep || {}, A = data.analytics || {};
+  const src = [
+    ["Your ticks", "Habits, posts, to-dos, with times", true, "Live"],
+    ["Sync", "Same data on phone and Mac", !!sync.user, sync.user ? "Signed in" : "Sign in"],
+    ["vidIQ", "Followers and views per post, Mondays", (P.posts || []).length > 0 || (P.accounts || []).length > 0, P.updated ? "Updated " + day(P.updated) : "Connect accounts"],
+    ["Buffer", "Posts sent through Buffer, daily", (A.totals?.posts || 0) > 0, A.updated ? "Updated " + day(A.updated) : "Waiting"],
+    ["Garmin", "Sleep, nightly", nights().length > 0, S.updated ? "Updated " + day(S.updated) : "Add API key"],
+  ];
+  return block("Where it comes from", "Data sources", `<div class="srcs">${src.map(([n, d, ok, st]) => `<div class="glass src ${ok ? "on" : ""}"><i></i><div><b>${esc(n)}</b><small>${esc(d)}</small></div><span class="mono">${esc(st)}</span></div>`).join("")}</div>`);
+}
+function reportBlock() {
+  const r = weekReport();
+  const li = (a, empty) => a.length ? `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted small">${empty}</p>`;
+  return block("Take it away", "This week's report", `<div class="glass card report">
+    <div class="rep-cols"><div><p class="mono col-h win">Do more</p>${li(r.more, "Fills in after a few days.")}</div><div><p class="mono col-h hole">Fix</p>${li(r.fix, "Nothing to fix yet.")}</div><div><p class="mono col-h double">This week's experiment</p><p>${esc(r.exp)}</p></div></div>
+    <div class="row"><button class="btn primary sm" id="rep-copy">Copy report</button><button class="btn sm" id="rep-csv">Download all data (CSV)</button><span class="small muted" id="rep-msg"></span></div></div>`, "Built from everything below. Read it on Sunday with the weekly review.");
+}
+function perfBlock() {
+  const ps = perf().slice().sort((a, b) => (b.views || 0) - (a.views || 0));
+  if (!ps.length) return block("Performance", "What each post did", `<div class="glass empty-state"><p class="muted" style="margin:0">Views, likes and comments for every TikTok and Instagram post land here every Monday, matched to the plan so you can see which pillars, slots, formats and posting times win. Needs your accounts connected in vidIQ.</p></div>`);
+  const row = (x) => { const p = matchPlan(x.caption); return `<tr><td>${esc(x.platform)}</td><td><a href="${esc(x.url || "#")}" target="_blank" rel="noopener">${esc((p?.title || x.caption || "").slice(0, 70))}</a></td><td class="mono">${fmt(x.views)}</td><td class="mono">${fmt(x.likes)}</td><td class="mono">${fmt(x.comments)}</td></tr>`; };
+  const table = (a) => `<table class="ptable"><thead><tr><th></th><th>Post</th><th>Views</th><th>Likes</th><th>Comments</th></tr></thead><tbody>${a.map(row).join("")}</tbody></table>`;
+  const g = (f, t) => { const r = perfBy(f); return r.length ? block("Average views", t, `<div class="glass card">${bars(r.map((x) => ({ label: `${x.label} (${x.n})`, v: x.v })), { max: Math.max(...r.map((x) => x.v), 1), unit: "" })}</div>`) : ""; };
+  return block("Performance", "Top posts", `<div class="glass card">${table(ps.slice(0, 5))}</div>`, `Updated ${day(data.performance.updated)}.`) +
+    (ps.length > 5 ? block("Performance", "Bottom posts", `<div class="glass card">${table(ps.slice(-3).reverse())}</div>`, "Rewatch these first 3 seconds. What would have stopped you?") : "") +
+    `<div class="grid g2">${g("pillar", "By pillar")}${g("slot", "By slot")}${g("format", "By format")}${g("hour", "By posting hour")}</div>`;
+}
+function dayBlock() {
+  const ks = trackedDays().slice(-21);
+  const pts = (fn) => ks.map((k) => ({ date: k, v: fn(k) })).filter((p) => p.v != null);
+  const start = pts((k) => tickTime(k, "wake") ?? activityOn(k)?.first);
+  const end = pts((k) => tickTime(k, "bed") ?? activityOn(k)?.last);
+  const ph = postHours(); const buckets = [[4, 8, "04–08"], [8, 12, "08–12"], [12, 16, "12–16"], [16, 20, "16–20"], [20, 24, "20–24"]];
+  return block("Your day, automatically", "When you actually start and stop", `<div class="grid g2">
+      <div class="glass card"><span class="tag">Start of day</span>${timeChart(start, { target: 4, lo: 3, hi: 10 })}</div>
+      <div class="glass card"><span class="tag">End of day</span>${timeChart(end, { target: 19, lo: 17, hi: 24 })}</div>
+    </div>
+    <div class="glass card" style="margin-top:14px"><span class="tag">When posts get done</span>${ph.length ? bars(buckets.map(([a, b, l]) => ({ label: l, v: ph.filter((h) => h >= a && h < b).length / ph.length * 100 }))) : `<p class="muted small">Fills in as you tick posts.</p>`}</div>`,
+    "No typing needed: read from when you tick things. Ticking “Up at 4:00” and “In bed by 21:00” when they happen makes it exact.");
+}
+function sleepBlock() {
+  const ns = nights().slice(-21);
+  if (!ns.length) return block("Sleep", "From your Garmin", `<div class="glass empty-state"><p class="muted" style="margin:0">Hours, bedtime and sleep score every night, plus how sleep changes your output the next day. Needs a Garmin Personal API key added to GitHub.</p></div>`);
+  const h = avg(ns.map((n) => Number(n.hours || 0)));
+  return block("Sleep", "From your Garmin", `<div class="kpis"><div class="glass kpi"><p class="l" style="margin:0">Avg sleep</p><div class="v">${h.toFixed(1)}<span class="unit">h</span></div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Avg score</p><div class="v">${Math.round(avg(ns.filter((n) => n.score).map((n) => n.score)))}</div></div>
+      <div class="glass kpi"><p class="l" style="margin:0">Avg bedtime</p><div class="v sm">${hhmm(avg(ns.filter((n) => n.start).map((n) => { const x = hrs(n.start); return x < 12 ? x + 24 : x; })) % 24)}</div></div></div>
+    <div class="glass card" style="margin-top:14px"><span class="tag">Hours per night</span>${lineChart(ns.map((n) => ({ date: n.date, v: Number(n.hours || 0) })))}</div>`);
+}
+function bindData() {
+  const r = weekReport();
+  $("#rep-copy")?.addEventListener("click", async () => {
+    const txt = `Week of ${day(dkey())}\n\nDo more:\n${r.more.map((x) => "- " + x).join("\n") || "-"}\n\nFix:\n${r.fix.map((x) => "- " + x).join("\n") || "-"}\n\nExperiment:\n- ${r.exp}`;
+    try { await navigator.clipboard.writeText(txt); $("#rep-msg").textContent = "Copied"; } catch { $("#rep-msg").textContent = "Couldn't copy"; }
+  });
+  $("#rep-csv")?.addEventListener("click", csvExport);
+}
 
 // ---------- alive: count-ups and rings ----------
 function animateNumbers() {
@@ -942,7 +1094,7 @@ function bindPresets() {
 
 // ---------- routing ----------
 const RENDER = { presets: renderPresets, data: renderData, spark: renderSpark, today: renderToday, vision: renderVision, goals: renderGoals, habits: renderHabits, training: renderTraining, review: renderReview, content: renderContent, opportunities: renderOpportunities, inspiration: renderInspiration, news: renderNews, analytics: renderAnalytics, icp: renderIcp, brand: renderBrand, pillars: renderPillars, checklist: renderChecklist };
-const BIND = { presets: bindPresets, spark: bindSpark, today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
+const BIND = { data: bindData, presets: bindPresets, spark: bindSpark, today: bindToday, vision: bindVision, goals: bindGoals, review: bindReview, content: bindContent, opportunities: bindOpportunities, inspiration: bindInspiration, news: bindNews, checklist: bindChecklist };
 
 function render() {
   const h = location.hash.slice(1);

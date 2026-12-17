@@ -533,3 +533,17 @@ html, body { overflow-x: clip; }
 .doubt .mono { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange-2); margin-right: 8px; }
 .doubt b { color: var(--ink); }
 .doubt:hover { color: var(--ink); }
+
+/* ---------- Data: sources, report, performance ---------- */
+.srcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.src { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.src i { width: 8px; height: 8px; border-radius: 50%; background: rgba(21,18,15,.2); flex: none; }
+.src.on i { background: var(--orange); box-shadow: 0 0 0 4px rgba(242,106,27,.15); }
+.src div { flex: 1; min-width: 0; } .src b { display: block; font-size: 14px; } .src small { color: var(--muted); font-size: 12px; }
+.src .mono { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; }
+.report { padding: 22px; } .rep-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.report ul { margin: 0; padding-left: 18px; } .report li { margin: 0 0 8px; font-size: 14px; }
+@media (max-width: 760px) { .rep-cols { grid-template-columns: 1fr; } }
+.ptable { width: 100%; border-collapse: collapse; font-size: 14px; } .ptable th { text-align: left; font: 500 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 8px 8px; }
+.ptable td { padding: 9px 8px; border-top: 1px solid rgba(21,18,15,.07); } .ptable a { color: inherit; }
+.src { flex-wrap: wrap; align-items: flex-start; } .src i { margin-top: 6px; } .src .mono { flex-basis: 100%; text-align: left; padding-left: 20px; }
