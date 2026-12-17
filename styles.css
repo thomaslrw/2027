@@ -553,3 +553,4 @@ html, body { overflow-x: clip; }
 .feel { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .jtext { min-height: 160px; width: 100%; resize: vertical; }
 .jphoto { margin-top: 14px; } .jphoto img { display: block; max-width: 100%; max-height: 520px; border-radius: 14px; margin-bottom: 8px; }
+.lastnight { margin: 12px 2px 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(21,18,15,.55); }
