@@ -606,7 +606,7 @@ section.block.flash { animation: flash 1.6s ease; }
 .hookopt.sel { border-color: rgba(242, 106, 27, 0.7); box-shadow: 0 0 16px -6px rgba(242, 106, 27, 0.6); }
 
 /* nav: fit every tab, News included, on laptop widths */
-@media (max-width: 1560px) {
+@media (min-width: 0px) {
   .tabs > a, .more-btn { padding: 8px 10px; font-size: 13px; }
   .sync .pill { display: none; }
 }
