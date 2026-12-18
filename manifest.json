@@ -3,7 +3,7 @@
   "short_name": "2027",
   "start_url": "./#today",
   "display": "standalone",
-  "background_color": "#0d0b09",
+  "background_color": "#000000",
   "theme_color": "#ecebe8",
   "icons": [
     {
