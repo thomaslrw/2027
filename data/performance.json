@@ -1,8 +1,147 @@
 {
-  "updated": "",
-  "source": "vidIQ",
-  "note": "Filled every Monday by the scheduled task once TikTok and Instagram are connected in vidIQ.",
-  "accounts": [],
-  "followerHistory": [],
-  "posts": []
+  "updated": "2026-12-18T11:14:46Z",
+  "source": "ScrapeCreators",
+  "note": "Public profile data. Instagram likes are not shown publicly, so they read 0.",
+  "accounts": [
+    {
+      "platform": "tiktok",
+      "handle": "thomas.lrw",
+      "followers": 1172,
+      "following": 88,
+      "likes": 254,
+      "posts": 21
+    },
+    {
+      "platform": "instagram",
+      "handle": "toms.gpt",
+      "followers": 1,
+      "following": 64,
+      "likes": 0,
+      "posts": 0
+    }
+  ],
+  "followerHistory": [
+    {
+      "date": "2026-12-18",
+      "platform": "tiktok",
+      "followers": 1172
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "instagram",
+      "followers": 1
+    }
+  ],
+  "posts": [
+    {
+      "platform": "tiktok",
+      "id": "7702850195242896662",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7702850195242896662",
+      "caption": "There’s sprints where momentum is high and everything feels great. But as soon as the pace starts to slow those doubts seem to creep in. \n\nNow it’s not a negative thing as such… as maybe there’s a rea",
+      "published": "2026-10-31T18:00:00Z",
+      "views": 694,
+      "likes": 22,
+      "comments": 1,
+      "shares": 3
+    },
+    {
+      "platform": "tiktok",
+      "id": "7702855153623338262",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7702855153623338262",
+      "caption": "Link in bio (Roast Mode, it’s free) be warned it doesn’t hold back (but send you results to your agents and they will fix it for ya 😉) you’ll also get actionable improvement feedback at the bottom.\n\n#",
+      "published": "2026-10-31T15:32:12Z",
+      "views": 370,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "tiktok",
+      "id": "7702852604413365526",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7702852604413365526",
+      "caption": "It’s free, Link in bio. \n\n#saas #marketing #softwaredeveloper #indiehackers #apps",
+      "published": "2026-10-31T15:22:16Z",
+      "views": 367,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701737299108711702",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701737299108711702",
+      "caption": "Link in bio 😉\n\n#vibecoding #sidehustle #internetmoney #appa",
+      "published": "2026-10-28T20:00:00Z",
+      "views": 388,
+      "likes": 6,
+      "comments": 2,
+      "shares": 0
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701724411975453974",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701724411975453974",
+      "caption": "How long did it ACTUALLY take 👀\n\n#claude #claudecode #claudecowork #aiagent #automation",
+      "published": "2026-10-28T19:00:00Z",
+      "views": 623,
+      "likes": 6,
+      "comments": 11,
+      "shares": 0
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701731182802717974",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701731182802717974",
+      "caption": "I know where I’d rather be sat\n\n#ai #founder #yc #startup #claude",
+      "published": "2026-10-28T16:00:00Z",
+      "views": 384,
+      "likes": 12,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701727357404548374",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701727357404548374",
+      "caption": "47 vunerabilites but we’re on the glidescope…\n\n#claude #startup #founder #aitips #ai",
+      "published": "2026-10-28T14:35:42Z",
+      "views": 366,
+      "likes": 10,
+      "comments": 1,
+      "shares": 0
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701719098572557590",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701719098572557590",
+      "caption": "What style of content are you posting for you app?\n\n#indiehackers #software #app #appmarketing ",
+      "published": "2026-10-28T14:03:40Z",
+      "views": 384,
+      "likes": 6,
+      "comments": 0,
+      "shares": 2
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701496558679903510",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701496558679903510",
+      "caption": "Follow for daily app marketing breakdowns that actually get you users 📲\n\nThe more specifically you describe someone’s life, the harder it is for them to scroll past your post.\n\nHow to use that in your",
+      "published": "2026-10-28T07:00:00Z",
+      "views": 349,
+      "likes": 6,
+      "comments": 0,
+      "shares": 1
+    },
+    {
+      "platform": "tiktok",
+      "id": "7701388821484752150",
+      "url": "https://www.tiktok.com/@thomas.lrw/video/7701388821484752150",
+      "caption": "Replying to @kingmonkey ",
+      "published": "2026-10-27T16:42:04Z",
+      "views": 292,
+      "likes": 3,
+      "comments": 3,
+      "shares": 0
+    }
+  ]
 }
