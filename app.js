@@ -31,7 +31,7 @@ const HERO = {
   spark: ["Spark", "Things to <em>react</em> to.", "Positions, prompts and problems to get your own opinions and ideas flowing."],
   opportunities: ["Opportunities", "Open <em>doors</em>, not just deals.", "UGC, brand deals, collabs and the people worth knowing. Content first, outreach light."],
   inspiration: ["Inspiration", "Study what <em>works</em>. Never copy it.", "Top posts from the creators you follow, ranked by views, plus reels you've saved."],
-  news: ["AI News · Filtered", "Only what you can <em>show</em> someone using.", "Each story comes with why the ICP cares and how to turn it into a post. Hype gets skipped."],
+  news: ["AI News · Filtered", "AI that actually <em>helps</em>.", "Every story comes with why your audience cares, how it fits the mission and a hook to post it. Hype gets skipped."],
   analytics: ["Analytics · Buffer", "What's <em>landing</em>.", "Posts, views and engagement across Instagram, TikTok and YouTube."],
   icp: ["Foundations · ICP", "Who I'm <em>talking</em> to.", ""],
   brand: ["Foundations · Brand", "", ""],
@@ -361,24 +361,45 @@ function bindInspiration() {
 // ---------- AI News ----------
 function renderNews() {
   const n = data.news;
-  const showSkipped = state.showSkipped;
-  const stories = n.items.filter((s) => showSkipped || s.verdict !== "Skip");
-  const skipped = n.items.length - n.items.filter((s) => s.verdict !== "Skip").length;
-  return block("Updated " + day(n.updated), "This week, filtered", `
+  const area = state.newsArea || "All";
+  const all = n.items.filter((s) => s.verdict !== "Skip");
+  const skipped = n.items.length - all.length;
+  const areas = ["All", ...new Set(all.map((s) => s.area).filter(Boolean))];
+  const shown = (state.showSkipped ? n.items : all).filter((s) => area === "All" || s.area === area || s.verdict === "Skip");
+  const order = { "Post it": 0, "Try first": 1, "Watch": 2, "Skip": 3 };
+  shown.sort((x, y) => (order[x.verdict] ?? 9) - (order[y.verdict] ?? 9) || (y.date || "").localeCompare(x.date || ""));
+  const vcls = (v) => v === "Post it" || v === "Show it" ? "go" : v === "Try first" ? "try" : v === "Watch" ? "watch" : "skip";
+  const counts = { post: all.filter((s) => vcls(s.verdict) === "go").length, try: all.filter((s) => s.verdict === "Try first").length, watch: all.filter((s) => s.verdict === "Watch").length };
+  return block("Updated " + day(n.updated), "What's new, filtered for the mission", `
     <div class="glass filter-note"><span class="dot"></span><p class="small" style="margin:0"><b>The filter:</b> <span class="muted">${esc(n.filter)}</span></p></div>
-    <div class="news">${stories.map((s) => {
-      const url = safeUrl(s.url);
-      const go = s.verdict !== "Skip";
-      return `<article class="glass story ${go ? "" : "skip"}">
-        <div><p class="src">${esc(day(s.date))} · ${esc(s.source)}</p>
-          <h3>${esc(s.title)}<span class="verdict ${go ? "go" : "skip"}">${esc(s.verdict)}</span></h3>
-          <p class="muted">${esc(s.what)}</p>${url ? `<a class="small" href="${esc(url)}" target="_blank" rel="noopener">Read the source ↗</a>` : ""}</div>
-        <dl class="angle"><dt>Why the ICP cares</dt><dd>${esc(s.sam)}</dd><dt>How to post it</dt><dd>${esc(s.format)}</dd></dl>
+    <div class="news-bar"><div class="chips">${areas.map((a) => `<button class="nchip ${a === area ? "on" : ""}" data-narea="${esc(a)}">${esc(a)}</button>`).join("")}</div>
+      <p class="mono small muted">${counts.post} to post · ${counts.try} to test first · ${counts.watch} to watch</p></div>
+    <div class="news">${shown.map((s, i) => {
+      const url = safeUrl(s.url); const c = vcls(s.verdict);
+      return `<article class="glass story ${c === "skip" ? "skip" : ""}">
+        <div><p class="src">${esc(day(s.date))} · ${esc(s.source)}${s.area && s.area !== "Skip" ? ` · ${esc(s.area)}` : ""}</p>
+          <h3>${esc(s.title)}<span class="verdict ${c}">${esc(s.verdict)}</span></h3>
+          <p class="muted">${esc(s.what)}</p>
+          ${s.uk ? `<p class="uk mono small">UK: ${esc(s.uk)}</p>` : ""}
+          ${url ? `<a class="small" href="${esc(url)}" target="_blank" rel="noopener">Read the source ↗</a>` : ""}</div>
+        <dl class="angle"><dt>Why the ICP cares</dt><dd>${esc(s.sam)}</dd>
+          ${s.mission ? `<dt>The mission link</dt><dd>${esc(s.mission)}</dd>` : ""}
+          ${s.hook ? `<dt>Hook</dt><dd class="hook"><span>"${esc(s.hook)}"</span><button class="btn sm ghost" data-nhook="${i}">Copy</button></dd>` : ""}
+          <dt>How to post it</dt><dd>${esc(s.format)}</dd></dl>
       </article>`;
     }).join("")}</div>
-    ${skipped ? `<p style="margin-top:16px"><button class="btn sm ghost" id="toggle-skip">${showSkipped ? "Hide" : "Show"} ${skipped} skipped</button></p>` : ""}`);
+    ${skipped ? `<p style="margin-top:16px"><button class="btn sm ghost" id="toggle-skip">${state.showSkipped ? "Hide" : "Show"} ${skipped} skipped</button></p>` : ""}`,
+    "Post it: ready to film. Try first: test it on a real job before posting. Watch: not in the UK yet, post when it lands.");
 }
-function bindNews() { $("#toggle-skip")?.addEventListener("click", () => { state.showSkipped = !state.showSkipped; render(); }); }
+function bindNews() {
+  $("#toggle-skip")?.addEventListener("click", () => { state.showSkipped = !state.showSkipped; render(); });
+  $$("[data-narea]").forEach((b) => b.addEventListener("click", () => { state.newsArea = b.dataset.narea; render(); }));
+  $$("[data-nhook]").forEach((b) => b.addEventListener("click", async () => {
+    const t = b.closest(".hook").querySelector("span").textContent.replace(/^"|"$/g, "");
+    try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy"; }
+    setTimeout(() => (b.textContent = "Copy"), 1500);
+  }));
+}
 
 // ---------- Analytics ----------
 const SERVICE = { instagram: "IG", tiktok: "TT", youtube: "YT" };
