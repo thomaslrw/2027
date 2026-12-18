@@ -497,7 +497,8 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 const todaySession = (d = new Date()) => data.life.split.find((s) => s.day === WEEKDAYS[d.getDay()]);
 const allHabits = () => data.life.habits.flatMap((g) => g.items);
 const dayRec = (k) => items["day-" + k] || { id: "day-" + k, kind: "day", date: k, habits: {} };
-const habitDone = (k, id) => !!dayRec(k).habits?.[id];
+const habitDone = (k, id) => dayRec(k).habits?.[id] === true;
+const habitNo = (k, id) => dayRec(k).habits?.[id] === false;
 function streak(id) {
   let d = new Date(), n = 0;
   if (!habitDone(dkey(d), id)) d = addDays(d, -1);
@@ -562,7 +563,7 @@ function renderToday() {
           <p class="small" style="margin:14px 0 0">${postedN === 3 ? `<span class="hl">All 3 out today.</span>` : `<a href="#content">Open the structures →</a>`}</p></div>`)}
       </div>
       <div>${block("Habits", "The daily checklist", data.life.habits.map((g) => `<div class="glass card habit-group"><span class="tag">${esc(g.group)}</span>
-          <div class="checks">${g.items.map((h) => `<label title="${esc(h.why)}"><input type="checkbox" data-habit="${esc(h.id)}" ${habitDone(k, h.id) ? "checked" : ""}><span>${esc(h.id === "train" && s ? "Train: " + s.session : h.name)}${streak(h.id) > 1 ? ` <b class="streak">${streak(h.id)}🔥</b>` : ""}</span></label>`).join("")}</div></div>`).join(""))}</div>
+          <div class="checks">${g.items.map((h) => `<div class="hrow${habitNo(k, h.id) ? " no" : ""}"><label title="${esc(h.why)}"><input type="checkbox" data-habit="${esc(h.id)}" ${habitDone(k, h.id) ? "checked" : ""}><span>${esc(h.id === "train" && s ? "Train: " + s.session : h.name)}${streak(h.id) > 1 ? ` <b class="streak">${streak(h.id)}🔥</b>` : ""}</span></label><button class="nobtn${habitNo(k, h.id) ? " on" : ""}" data-hno="${esc(h.id)}" title="Didn't happen today">No</button></div>`).join("")}</div></div>`).join(""))}</div>
     </div>` +
     journalBlock(k) +
     (new Date().getDay() === 0 ? block("Sunday", "Time for the weekly review", `<a class="btn primary" href="#review">Open the review</a>`) : "");
@@ -583,9 +584,16 @@ function bindToday() {
   }));
   $$("[data-tpost]").forEach((c) => c.addEventListener("change", () => togglePost(c.dataset.tpost)));
   bindJournal(k);
-  $$("[data-habit]").forEach((c) => c.addEventListener("change", async () => {
-    const rec = dayRec(k); rec.habits = { ...(rec.habits || {}), [c.dataset.habit]: c.checked }; if (c.checked) rec.times = { ...(rec.times || {}), [c.dataset.habit]: new Date().toISOString() }; await putItem(rec); render();
-  }));
+  const setHabit = async (id, v) => {
+    const rec = dayRec(k); const hb = { ...(rec.habits || {}) };
+    if (v === undefined) delete hb[id]; else hb[id] = v;
+    rec.habits = hb;
+    if (v === true) rec.times = { ...(rec.times || {}), [id]: new Date().toISOString() };
+    else if (rec.times?.[id]) { const t = { ...rec.times }; delete t[id]; rec.times = t; }
+    await putItem(rec); render();
+  };
+  $$("[data-habit]").forEach((c) => c.addEventListener("change", () => setHabit(c.dataset.habit, c.checked ? true : undefined)));
+  $$("[data-hno]").forEach((b) => b.addEventListener("click", () => setHabit(b.dataset.hno, habitNo(k, b.dataset.hno) ? undefined : false)));
 }
 
 
@@ -632,8 +640,8 @@ function renderHabits() {
   const rate = (id) => Math.round((days.filter((d) => habitDone(dkey(d), id)).length / days.length) * 100);
   return block(`Last ${span} days`, "Every habit, every day", `<div class="glass card hgrid-wrap"><table class="hgrid">
       <thead><tr><th></th>${days.map((d) => `<th class="${dkey(d) === dkey() ? "now" : ""}">${"SMTWTFS"[d.getDay()]}<br><small>${d.getDate()}</small></th>`).join("")}<th>Streak</th><th>${span}d</th></tr></thead>
-      <tbody>${data.life.habits.map((g) => `<tr class="grp"><td colspan="${days.length + 3}">${esc(g.group)}</td></tr>${g.items.map((h) => `<tr><td class="hn">${esc(h.name)}</td>${days.map((d) => `<td><i class="${habitDone(dkey(d), h.id) ? "on" : ""}"></i></td>`).join("")}<td class="sn">${streak(h.id)}</td><td class="sn">${rate(h.id)}%</td></tr>`).join("")}`).join("")}</tbody></table></div>
-      <p class="muted small" style="margin-top:12px">Tick habits on the Today page. This grid fills itself in.</p>`) +
+      <tbody>${data.life.habits.map((g) => `<tr class="grp"><td colspan="${days.length + 3}">${esc(g.group)}</td></tr>${g.items.map((h) => `<tr><td class="hn">${esc(h.name)}</td>${days.map((d) => `<td><i class="${habitDone(dkey(d), h.id) ? "on" : habitNo(dkey(d), h.id) ? "no" : ""}"></i></td>`).join("")}<td class="sn">${streak(h.id)}</td><td class="sn">${rate(h.id)}%</td></tr>`).join("")}`).join("")}</tbody></table></div>
+      <p class="muted small" style="margin-top:12px">Tick or mark No on the Today page. Orange is done, dark is a No, blank is not logged.</p>`) +
     block("Why each one", "The reasoning", `<div class="grid g2">${data.life.habits.map((g) => card(g.group, "", `<ul class="list">${g.items.map((h) => `<li><b>${esc(h.name)}.</b> <span class="muted">${esc(h.why)}</span></li>`).join("")}</ul>`)).join("")}</div>`);
 }
 

@@ -256,6 +256,12 @@ code { font-family: var(--mono); font-size: 12.5px; color: var(--orange-2); back
 .checks { display: grid; gap: 4px; }
 .checks label { display: flex; gap: 12px; align-items: start; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--ink-2); }
 .checks label:hover { background: rgba(30, 22, 14, 0.03); }
+.hrow { display: flex; align-items: center; gap: 6px; }
+.hrow label { flex: 1; min-width: 0; }
+.nobtn { font: 500 11px var(--mono); letter-spacing: .06em; color: var(--dim); background: transparent; border: 1px solid rgba(30, 22, 14, 0.12); border-radius: 999px; padding: 4px 10px; cursor: pointer; flex: none; }
+.nobtn:hover { color: var(--ink-2); border-color: rgba(30, 22, 14, 0.25); }
+.nobtn.on { background: var(--ink); color: #fff; border-color: transparent; }
+.hrow.no label span { color: var(--dim); text-decoration: line-through; }
 .checks input, .todo input, .habit-group input { appearance: none; width: 18px; height: 18px; margin: 2px 0 0; border-radius: 6px; border: 1.5px solid rgba(30, 22, 14, 0.25); background: #fff; flex: none; display: grid; place-items: center; cursor: pointer; }
 .checks input:checked, .todo input:checked { background: linear-gradient(180deg, #ff8a45, var(--orange)); border-color: transparent; }
 .checks input:checked::after, .todo input:checked::after { content: ""; width: 8px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
@@ -293,6 +299,7 @@ code { font-family: var(--mono); font-size: 12.5px; color: var(--orange-2); back
 .hgrid td { text-align: center; }
 .hgrid td i { display: block; width: 16px; height: 16px; margin: auto; border-radius: 5px; background: rgba(30, 22, 14, 0.07); }
 .hgrid td i.on { background: linear-gradient(180deg, #ff8a45, var(--orange)); }
+.hgrid td i.no { background: rgba(30, 22, 14, 0.55); }
 .hgrid .hn { text-align: left; white-space: nowrap; padding-right: 10px; color: var(--ink-2); }
 .hgrid .sn { font: 500 12px var(--mono); color: var(--orange-2); padding-left: 8px; }
 .hgrid .grp td { text-align: left; font: 500 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding-top: 12px; }
