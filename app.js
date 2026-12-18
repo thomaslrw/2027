@@ -382,11 +382,49 @@ function bindNews() { $("#toggle-skip")?.addEventListener("click", () => { state
 
 // ---------- Analytics ----------
 const SERVICE = { instagram: "IG", tiktok: "TT", youtube: "YT" };
+
+// ---------- Toolkit (link in bio) click counts, from the tool-kit page ----------
+let KIT = null; // null = not loaded, false = not set up, array = rows
+async function loadKit() {
+  const cfg = window.DASHBOARD_CONFIG || {};
+  if (!cfg.supabaseUrl) { KIT = false; return; }
+  try {
+    const r = await fetch(cfg.supabaseUrl + "/rest/v1/rpc/kit_stats", { method: "POST", headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ days: 90 }) });
+    KIT = r.ok ? await r.json() : false;
+  } catch { KIT = false; }
+  if (["analytics", "data"].includes(viewName())) render();
+}
+const viewName = () => (location.hash.replace("#", "") || "today");
+function kitSum(rows, f) { return rows.filter(f).reduce((a, r) => a + Number(r.n || 0), 0); }
+function kitBlock() {
+  const link = `<a href="https://thomaslrw.github.io/tool-kit/" target="_blank" rel="noopener">thomaslrw.github.io/tool-kit</a>`;
+  if (KIT === null) return block("Toolkit · link in bio", "Loading clicks…", `<p class="muted small">${link}</p>`);
+  if (KIT === false) return block("Toolkit · link in bio", "Not counting yet", `<div class="glass card"><p style="margin:0">Run <span class="mono">kit.sql</span> (in the tool-kit repo) once in Supabase's SQL editor and visits, copies and follow clicks from ${link} show up here.</p></div>`);
+  const since = dkey(addDays(new Date(), -29)), R = KIT.filter((r) => r.day >= since);
+  const views = kitSum(R, (r) => r.kind === "view"), opens = kitSum(R, (r) => r.kind === "open"), copies = kitSum(R, (r) => r.kind === "copy"), follows = kitSum(R, (r) => r.kind === "follow"), links = kitSum(R, (r) => r.kind === "link");
+  const kpi = (l, v, sub) => `<div class="glass kpi"><p class="l" style="margin:0">${esc(l)}</p><div class="v" data-count="${v}">${fmt(v)}</div>${sub ? `<p class="muted small" style="margin:6px 0 0">${sub}</p>` : ""}</div>`;
+  const pct = (a, b) => (b ? Math.round(a / b * 100) + "% of visits" : "");
+  const srcs = ["instagram", "tiktok", "youtube", "direct", "other"].map((s) => ({ label: s[0].toUpperCase() + s.slice(1), v: kitSum(R, (r) => r.kind === "view" && r.src === s) })).filter((x) => x.v);
+  const items = {}; R.filter((r) => r.kind === "copy" || r.kind === "open").forEach((r) => { const k = r.kind + ":" + r.item; items[k] = (items[k] || 0) + Number(r.n); });
+  const top = Object.entries(items).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => ({ label: k.replace("open:", "Opened · ").replace("copy:", "Copied · "), v }));
+  const daysArr = [...Array(30)].map((_, i) => dkey(addDays(new Date(), i - 29)));
+  const line = daysArr.map((d) => ({ date: d, v: kitSum(R, (r) => r.day === d && r.kind === "view") }));
+  const mx = Math.max(1, ...srcs.map((x) => x.v)), mi = Math.max(1, ...top.map((x) => x.v));
+  return block("Toolkit · link in bio · last 30 days", "Who's using the free tools", `
+    <div class="kpis">${kpi("Visits", views)}${kpi("Guides opened", opens, pct(opens, views))}${kpi("Copies", copies, pct(copies, views))}${kpi("Follow clicks", follows, pct(follows, views))}</div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="glass card"><span class="tag">Visits per day</span>${lineChart(line)}</div>
+      <div class="glass card"><span class="tag">Where visitors came from</span>${srcs.length ? bars(srcs, { max: mx, unit: "" }) : `<p class="muted small">No visits yet.</p>`}</div>
+    </div>
+    <div class="glass card" style="margin-top:14px"><span class="tag">Most used</span>${top.length ? bars(top, { max: mi, unit: "" }) : `<p class="muted small">Nothing copied yet.</p>`}<p class="muted small" style="margin:10px 0 0">${links} outbound link clicks (Garmin page, share). Instagram also shows link taps in your profile insights.</p></div>`,
+    "Counts from thomaslrw.github.io/tool-kit. Anonymous, no cookies.");
+}
+
 function renderAnalytics() {
   const a = data.analytics;
   const t = a.totals;
   const kpi = (l, v) => `<div class="glass kpi"><p class="l" style="margin:0">${esc(l)}</p><div class="v">${v}</div></div>`;
-  return block(a.window + " · updated " + day(a.updated), "Across every channel", `
+  return kitBlock() + block(a.window + " · updated " + day(a.updated), "Across every channel", `
       <div class="kpis">${kpi("Posts", fmt(t.posts))}${kpi("Views", fmt(t.views))}${kpi("Reactions", fmt(t.reactions))}${kpi("Engagement", (t.engagementRate || 0).toFixed(1) + "%")}</div>
       ${a.note ? `<p class="muted small" style="margin-top:14px">${esc(a.note)}</p>` : ""}`) +
     block("Channels", "Connected through Buffer", `<div class="grid" style="gap:10px">${a.channels.map((c) => `
@@ -1083,6 +1121,7 @@ function sourcesBlock() {
     ["Sync", "Same data on phone and Mac", !!sync.user, sync.user ? "Signed in" : "Sign in"],
     ["vidIQ", "Followers and views per post, Mondays", (P.posts || []).length > 0 || (P.accounts || []).length > 0, P.updated ? "Updated " + day(P.updated) : "Connect accounts"],
     ["Buffer", "Posts sent through Buffer, daily", (A.totals?.posts || 0) > 0, A.updated ? "Updated " + day(A.updated) : "Waiting"],
+    ["Toolkit", "Visits, copies, follow clicks", Array.isArray(KIT) && KIT.length > 0, Array.isArray(KIT) ? "Counting" : "Run kit.sql"],
     ["Garmin", "Sleep, steps, stress, Body Battery", nights().length > 0, S.updated ? "Synced " + day(S.updated) : "Add API key"],
   ];
   return block("Where it comes from", "Data sources", `<div class="srcs">${src.map(([n, d, ok, st]) => `<div class="glass src ${ok ? "on" : ""}"><i></i><div><b>${esc(n)}</b><small>${esc(d)}</small></div><span class="mono">${esc(st)}</span></div>`).join("")}</div>`);
@@ -1351,4 +1390,5 @@ function initMenu() {
   window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
   render();
   initSync();
+  loadKit();
 })();
