@@ -6,7 +6,7 @@
     {
       "beat": "Hook",
       "time": "0-3s",
-      "rule": "Open one small, specific question with your face in frame. Odd numbers, \"you\" framing or a stop-doing angle."
+      "rule": "Pick one of the three hook options. Say the topic in the first line, no warm-up. Talk to them with \"you\", not \"I\". Name a problem they already have. Then set up a contrast: what they do now versus what works. Simple words, one possible meaning."
     },
     {
       "beat": "Stakes and promise",
@@ -43,7 +43,8 @@
     "The 15-minute test: someone can do it within 15 minutes of watching and see a result.",
     "Business posts always speak to someone who could become a buyer, from a one-person software founder to a bigger business.",
     "Sound off: the visuals carry the meaning. Eyes closed: your voice does.",
-    "Every claim has a source you've read. Findings first, then your take."
+    "Every claim has a source you've read. Findings first, then your take.",
+    "Hook check: is the topic clear in the first two seconds, is it about them (\"you\"), does it touch a real problem, and is there a contrast that makes them want the next line?"
   ],
   "posts": [
     {
@@ -68,7 +69,21 @@
         "Check current guidance on how AI search picks sources",
         "Have a real before and after screenshot"
       ],
-      "why": "The one you're already editing. A perfect example of the brief: clear buyer, clear outcome, real how-to."
+      "why": "The one you're already editing. A perfect example of the brief: clear buyer, clear outcome, real how-to.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "When someone asks ChatGPT who to hire, does it name you or your competitor? Here's how to make it name you."
+        },
+        {
+          "angle": "Contrast",
+          "text": "You can get your business recommended by ChatGPT, and the biggest fix isn't on your website."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If customers ask ChatGPT instead of Google, your business might be invisible. Here's how to fix that in 15 minutes."
+        }
+      ]
     },
     {
       "id": "d02",
@@ -93,7 +108,21 @@
         "Run the same 4 tasks in each tool yourself",
         "Check current free vs paid limits"
       ],
-      "why": "Broadest possible everyday question. Reaches the widest audience early."
+      "why": "Broadest possible everyday question. Reaches the widest audience early.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You're using one AI for everything. Here's which one to use for each job instead."
+        },
+        {
+          "angle": "Contrast",
+          "text": "ChatGPT isn't the best AI for half of what you use it for. Here's what to use instead."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If AI keeps giving you average results, you might just be using the wrong tool. Here's the right one for each job."
+        }
+      ]
     },
     {
       "id": "d03",
@@ -116,7 +145,21 @@
       "research": [
         "Write your own honest answers first"
       ],
-      "why": "Plants your stance on day one, but ends with something to do."
+      "why": "Plants your stance on day one, but ends with something to do.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Is AI making your work better, or just making you busier? Answer these three questions to find out."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most people judge AI by how fast it feels. This three-question test judges it by results instead."
+        },
+        {
+          "angle": "Pain point",
+          "text": "You might be using AI every day and getting nothing back. These three questions tell you in two minutes."
+        }
+      ]
     },
     {
       "id": "d04",
@@ -141,7 +184,21 @@
         "Do it for a real niche, blur names on screen",
         "Public business info only (GDPR)"
       ],
-      "why": "Finding clients is the biggest need for every buyer in your ICP."
+      "why": "Finding clients is the biggest need for every buyer in your ICP.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can find 20 businesses that need what you sell in one afternoon, without buying a single list."
+        },
+        {
+          "angle": "Contrast",
+          "text": "The best leads aren't on a list. They're in bad reviews about the exact thing you fix. Here's how to find 20 of them."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're a freelancer with no leads, stop buying lists. Use AI to find 20 real businesses that need you this afternoon."
+        }
+      ]
     },
     {
       "id": "d05",
@@ -164,7 +221,21 @@
       "research": [
         "Run the before and after on a real task"
       ],
-      "why": "Pays off d02's cliffhanger. Instant win for everyone."
+      "why": "Pays off d02's cliffhanger. Instant win for everyone.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Your AI writing sounds like everyone else's. Here's how to make it sound like you instead."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Stop writing longer prompts. If you want AI to sound like you, let it interview you first."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If people can tell your posts were written by AI, try this: make it ask you questions before it writes a word."
+        }
+      ]
     },
     {
       "id": "d06",
@@ -189,7 +260,21 @@
         "Read: Dell'Acqua et al. 2023, 'Navigating the Jagged Technological Frontier' (HBS)",
         "Check the exact numbers"
       ],
-      "why": "Evidence for your stance, turned into a habit people can use."
+      "why": "Evidence for your stance, turned into a habit people can use.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Harvard gave 758 consultants AI. Some got much better. Some got worse. Here's how you end up in the first group."
+        },
+        {
+          "angle": "Contrast",
+          "text": "AI makes you better at some tasks and worse at others. Here's a 10-second check to know which is which."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you trust AI with everything, a Harvard study suggests your work could get worse. Here's the check that fixes it."
+        }
+      ]
     },
     {
       "id": "d07",
@@ -213,7 +298,21 @@
       "research": [
         "Do it with a made-up client"
       ],
-      "why": "Saves hours for freelancers and small agencies, the most likely early buyers."
+      "why": "Saves hours for freelancers and small agencies, the most likely early buyers.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can turn a four-minute voice note into a proposal a client will sign. Here's how."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Stop spending an evening writing proposals. Talk for four minutes and let AI write one a client will sign."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If writing proposals takes you hours, try this: ramble into your phone and get a proposal back."
+        }
+      ]
     },
     {
       "id": "d08",
@@ -238,7 +337,21 @@
         "Use it on real documents",
         "Check current limits"
       ],
-      "why": "Free, instant, high saves."
+      "why": "Free, instant, high saves.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can turn any pile of documents into a private tutor with this free Google tool."
+        },
+        {
+          "angle": "Contrast",
+          "text": "ChatGPT guesses. This free Google tool only answers from your own documents, and shows you the page."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you've got a pile of PDFs you'll never read, this free tool lets you ask them questions instead."
+        }
+      ]
     },
     {
       "id": "d09",
@@ -262,7 +375,21 @@
         "Pick a question with a checkable answer",
         "Run all three the same day"
       ],
-      "why": "A test you can genuinely run, with a habit as the takeaway."
+      "why": "A test you can genuinely run, with a habit as the takeaway.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can catch AI making things up in 30 seconds. Here's the check."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Three AIs, one question. The most confident answer was the wrong one. Here's how you spot it."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you copy AI answers straight into your work, one of them is probably wrong. Here's a 30-second check."
+        }
+      ]
     },
     {
       "id": "d10",
@@ -287,7 +414,21 @@
         "Use a realistic example service",
         "Look at real public pricing pages"
       ],
-      "why": "Money for the people most likely to buy from you later."
+      "why": "Money for the people most likely to buy from you later.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can find your real price in 15 minutes, and test it on an AI client before a real one sees it."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Stop copying what other freelancers charge. Use AI to work out your own number in 15 minutes."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're a freelancer, you're probably undercharging. Here's how to find your real price in 15 minutes."
+        }
+      ]
     },
     {
       "id": "d11",
@@ -311,7 +452,21 @@
       "research": [
         "Do a real decision end to end"
       ],
-      "why": "Everyday, universal, and builds on d09."
+      "why": "Everyday, universal, and builds on d09.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how to research any big decision with AI, without it just telling you what you want to hear."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most people ask AI for answers. Ask it what would change its answer instead, and you'll decide better."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're about to make a big decision with AI's help, do these three checks first."
+        }
+      ]
     },
     {
       "id": "d12",
@@ -335,7 +490,21 @@
         "Read: METR, 'Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity' (2025)",
         "Check the figures"
       ],
-      "why": "Shareable finding with a method attached."
+      "why": "Shareable finding with a method attached.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's a simple way to measure whether AI is actually saving you time."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Developers using AI thought they were 20% faster. They were actually slower. Here's how you check yourself."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're not sure AI is saving you time, time one task both ways this week. Here's how."
+        }
+      ]
     },
     {
       "id": "d13",
@@ -360,7 +529,21 @@
         "Use example reviews",
         "Check Google Business Profile reply rules"
       ],
-      "why": "Ties to d01 (being found) and fits any business with customers."
+      "why": "Ties to d01 (being found) and fits any business with customers.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can reply to every Google review in five minutes a week. Here's how."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most businesses ignore their bad reviews. Reply like this and they become your best marketing."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're behind on replying to your reviews, AI can clear them all in five minutes."
+        }
+      ]
     },
     {
       "id": "d14",
@@ -385,7 +568,21 @@
         "Check Citizens Advice / UK Consumer Rights Act basics",
         "Use a made-up or your own real example"
       ],
-      "why": "Pure everyday win, very shareable."
+      "why": "Pure everyday win, very shareable.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Want your money back? Here's how to write a complaint that actually gets you a refund."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Angry complaints get ignored. Calm, specific ones get refunds. Here's how AI writes yours."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If a company owes you money, this five-minute email is how you get it back."
+        }
+      ]
     },
     {
       "id": "d15",
@@ -408,7 +605,21 @@
       "research": [
         "Reference 2 or 3 viral setups, credited"
       ],
-      "why": "Your strongest contrarian take, with a build people can copy."
+      "why": "Your strongest contrarian take, with a build people can copy.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's the boring AI system that actually saves you an hour a week."
+        },
+        {
+          "angle": "Contrast",
+          "text": "That viral AI Jarvis setup? Most are useless by Friday. Build this boring one instead."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your AI setup looks impressive but saves you no time, build this instead."
+        }
+      ]
     },
     {
       "id": "d16",
@@ -431,7 +642,21 @@
       "research": [
         "Check how Projects work in ChatGPT and Claude now"
       ],
-      "why": "Upgrades every other workflow. For any business size."
+      "why": "Upgrades every other workflow. For any business size.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can give AI a one-page brief on your business, so every new chat already knows you."
+        },
+        {
+          "angle": "Contrast",
+          "text": "AI forgets your business every time. Here's how to make it remember for good."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you explain your business to AI every time you open a chat, stop. Set this up once instead."
+        }
+      ]
     },
     {
       "id": "d17",
@@ -456,7 +681,21 @@
         "Say clearly it's not legal advice",
         "Use a sample contract"
       ],
-      "why": "Everyday, high stakes, very saveable."
+      "why": "Everyday, high stakes, very saveable.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Before you sign any contract, do this two-minute check with AI."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most people only check the price in a contract. The risk is usually in the renewal terms. Here's how to find it fast."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you sign contracts you don't fully read, this is how AI flags the risky parts in two minutes."
+        }
+      ]
     },
     {
       "id": "d18",
@@ -480,7 +719,21 @@
         "Read: Kosmyna et al. 2025, 'Your Brain on ChatGPT' (MIT Media Lab)",
         "Note its limits: small sample"
       ],
-      "why": "Big debated finding, turned into a method."
+      "why": "Big debated finding, turned into a method.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how you use AI without getting lazier."
+        },
+        {
+          "angle": "Contrast",
+          "text": "AI first, then think, and your brain does less. Think first, then AI, and it doesn't. MIT measured it."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you worry AI is making you lazier, change the order you use it in."
+        }
+      ]
     },
     {
       "id": "d19",
@@ -505,7 +758,21 @@
         "Check current guidance on AI search and structured data",
         "Use your own or a demo site"
       ],
-      "why": "Callback to d01. Fits anyone with a website: software, freelancer, shop."
+      "why": "Callback to d01. Fits anyone with a website: software, freelancer, shop.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "AI search reads your website differently from Google. Here's the 20-minute fix."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Clever website copy works on people. AI search needs plain words. Here's how to rewrite yours."
+        },
+        {
+          "angle": "Pain point",
+          "text": "Ask ChatGPT what your business does. If the answer's wrong, here's how to fix your website in 20 minutes."
+        }
+      ]
     },
     {
       "id": "d20",
@@ -529,7 +796,21 @@
       "research": [
         "Use anonymised or made-up data on screen"
       ],
-      "why": "Everyday money, and teaches a skill businesses need too."
+      "why": "Everyday money, and teaches a skill businesses need too.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can find where your money really goes in 10 minutes. Upload your bank statement and ask one question."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Budgeting apps take weeks to set up. AI can read your bank statement in 10 minutes. Just check its maths."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you don't know where your money went this month, ask AI this one question."
+        }
+      ]
     },
     {
       "id": "d21",
@@ -554,7 +835,21 @@
         "Read: Brynjolfsson, Li and Raymond, 'Generative AI at Work' (NBER 2023)",
         "Check figures"
       ],
-      "why": "Optimistic and practical."
+      "why": "Optimistic and practical.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "If you're new to something, here's how to use AI to catch up with the experts fast."
+        },
+        {
+          "angle": "Contrast",
+          "text": "A Stanford study found AI helped beginners far more than experts. Here's how you use that."
+        },
+        {
+          "angle": "Pain point",
+          "text": "Starting a new skill or job and feel behind? Use AI like this to close the gap."
+        }
+      ]
     },
     {
       "id": "d22",
@@ -578,7 +873,21 @@
       "research": [
         "Do it for your own 2027"
       ],
-      "why": "Christmas Day timing."
+      "why": "Christmas Day timing.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how to turn your 2027 goals into this week's three actions with AI."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Your 2027 plan is too big. Use AI to cut it in half and turn it into three things to do this week."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your goals never make it past January, this is how AI keeps them alive."
+        }
+      ]
     },
     {
       "id": "d23",
@@ -603,7 +912,21 @@
         "Plan a real trip (e.g. one on your 2027 list)",
         "Check prices live"
       ],
-      "why": "Seasonal, everyday, and quietly on-brand with your travel goals."
+      "why": "Seasonal, everyday, and quietly on-brand with your travel goals.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can plan a cheaper trip with AI, as long as you don't trust it on prices."
+        },
+        {
+          "angle": "Contrast",
+          "text": "AI is great at planning a trip and bad at live prices. Use it for one and not the other."
+        },
+        {
+          "angle": "Pain point",
+          "text": "Planning a city break? Here's how AI finds what you'd miss."
+        }
+      ]
     },
     {
       "id": "d24",
@@ -626,7 +949,21 @@
       "research": [
         "Be specific about your own three"
       ],
-      "why": "Contrarian with an exact setup to copy."
+      "why": "Contrarian with an exact setup to copy.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You only need three AI tools. Here's which three, and what each one is for."
+        },
+        {
+          "angle": "Contrast",
+          "text": "More AI tools won't get you more done. Three will. Here they are."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're paying for AI tools you barely use, cancel them and keep these three."
+        }
+      ]
     },
     {
       "id": "d25",
@@ -649,7 +986,21 @@
       "research": [
         "Use the proposal from d07"
       ],
-      "why": "Callback to d07 for returning viewers."
+      "why": "Callback to d07 for returning viewers.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Before you send a proposal, let AI play a client who wants to say no."
+        },
+        {
+          "angle": "Contrast",
+          "text": "You think clients say no because of price. Usually it's risk. Here's how AI finds it in your proposal."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your proposals keep getting ignored, test them on an AI client first."
+        }
+      ]
     },
     {
       "id": "d26",
@@ -673,7 +1024,21 @@
       "research": [
         "Use a real idea of yours, keep private bits off screen"
       ],
-      "why": "Everyday, and very shareable."
+      "why": "Everyday, and very shareable.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how to get brutally honest feedback on any idea from AI."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Ask AI what it thinks and you get praise. Ask this instead and you get the truth."
+        },
+        {
+          "angle": "Pain point",
+          "text": "AI is trained to be nice to you. If you want it honest, use this prompt."
+        }
+      ]
     },
     {
       "id": "d27",
@@ -696,7 +1061,21 @@
       "research": [
         "Read: Lee et al. 2025, 'The Impact of Generative AI on Critical Thinking' (Microsoft Research and CMU)"
       ],
-      "why": "Finishes the study thread with a usable checklist."
+      "why": "Finishes the study thread with a usable checklist.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how to check AI answers like a professional, in under a minute."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Microsoft researchers found the more people trust AI, the less they think for themselves. Here's how you stay sharp."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you take AI answers as they come, here's the check professionals use instead."
+        }
+      ]
     },
     {
       "id": "d28",
@@ -720,7 +1099,21 @@
       "research": [
         "Build in Google Sheets"
       ],
-      "why": "Follows d04: once you have leads, track them."
+      "why": "Follows d04: once you have leads, track them.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can build a free client tracker with AI in 20 minutes."
+        },
+        {
+          "angle": "Contrast",
+          "text": "You don't need a £50-a-month CRM. This free tracker tracks the one thing that wins clients."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're keeping track of clients in your head, build this free tracker in 20 minutes."
+        }
+      ]
     },
     {
       "id": "d29",
@@ -744,7 +1137,21 @@
       "research": [
         "Do your own real brain dump"
       ],
-      "why": "Universal everyday pain, done in minutes."
+      "why": "Universal everyday pain, done in minutes.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Dump everything in your head into AI and get back the three things that actually matter this week."
+        },
+        {
+          "angle": "Contrast",
+          "text": "To-do lists tell you what to do. This tells you what not to do this week."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your week feels like chaos, this five-minute AI trick turns it into a clear plan."
+        }
+      ]
     },
     {
       "id": "d30",
@@ -768,7 +1175,21 @@
       "research": [
         "Use one of your own videos"
       ],
-      "why": "For any business that markets itself: software founders, freelancers, shops."
+      "why": "For any business that markets itself: software founders, freelancers, shops.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can turn one video into ten posts in 15 minutes. Here's how."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most repurposing just copies the same post ten times. Do this instead and get ten worth reading."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're running out of things to post, your last video already has ten more in it."
+        }
+      ]
     },
     {
       "id": "d31",
@@ -793,7 +1214,21 @@
         "Test current image-editing models",
         "Never alter the product itself"
       ],
-      "why": "Product sellers are a big chunk of small-business buyers."
+      "why": "Product sellers are a big chunk of small-business buyers.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can take product photos that sell on your kitchen table. Here's how."
+        },
+        {
+          "angle": "Contrast",
+          "text": "This product photo was taken on a kitchen table. No studio, no photographer. Here's how you do it."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your product photos look homemade, AI can fix them one object at a time."
+        }
+      ]
     },
     {
       "id": "d32",
@@ -816,7 +1251,21 @@
       "research": [
         "Tie back to d18 and d27"
       ],
-      "why": "Everyday, and turns the study thread into a habit."
+      "why": "Everyday, and turns the study thread into a habit.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how to use AI as a tutor and learn any skill faster."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most people use AI to skip learning. Make it a tutor instead and you'll learn faster."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If AI just gives you the answer, you learn nothing. Tell it this instead."
+        }
+      ]
     },
     {
       "id": "d33",
@@ -839,7 +1288,21 @@
       "research": [
         "Read honest reviews of current agent tools"
       ],
-      "why": "Contrarian with three builds attached."
+      "why": "Contrarian with three builds attached.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here are three AI automations that work in your business today."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Everyone says AI agents will run your business. For most, not yet. These three automations work today."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you've been waiting for AI agents to save you time, set these three up today instead."
+        }
+      ]
     },
     {
       "id": "d34",
@@ -863,7 +1326,21 @@
       "research": [
         "Use demo data on screen"
       ],
-      "why": "Introduces your data-backend idea without selling it."
+      "why": "Introduces your data-backend idea without selling it.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can ask your sales numbers questions in plain English and find your best customers in seconds."
+        },
+        {
+          "angle": "Contrast",
+          "text": "No formulas, no dashboards. Just ask your sales data a question, and check the maths."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you're not sure who your best customers are, your sales data knows. Here's how to ask it."
+        }
+      ]
     },
     {
       "id": "d35",
@@ -887,7 +1364,21 @@
       "research": [
         "Use a public podcast"
       ],
-      "why": "Everyday learning, very saveable."
+      "why": "Everyday learning, very saveable.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can turn a two-hour podcast into five things to do today. Here's how."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Summaries are useless. An action list isn't. Here's how to get one from any long video."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you watch long videos and forget everything, try this."
+        }
+      ]
     },
     {
       "id": "d36",
@@ -910,7 +1401,21 @@
       "research": [
         "Look at typical chatbot pricing"
       ],
-      "why": "Honest advice that builds trust with buyers."
+      "why": "Honest advice that builds trust with buyers.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Before you pay for an AI chatbot, answer this one question."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most small businesses don't need a chatbot. They need a better FAQ page. Here's the one-minute test."
+        },
+        {
+          "angle": "Pain point",
+          "text": "Thinking about adding AI chat to your website? This one-minute test tells you if it's worth it."
+        }
+      ]
     },
     {
       "id": "d37",
@@ -934,7 +1439,21 @@
       "research": [
         "Build with a free automation tier"
       ],
-      "why": "From prompts to systems: what serious buyers want next."
+      "why": "From prompts to systems: what serious buyers want next.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can make your weekly report write itself every Monday at 8am, without code."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Stop building your weekly report by hand. Set this up once and it arrives every Monday."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your Monday starts with a report, automate it like this."
+        }
+      ]
     },
     {
       "id": "d38",
@@ -958,7 +1477,21 @@
       "research": [
         "Use a real draft of yours"
       ],
-      "why": "Everyday and work, instantly useful."
+      "why": "Everyday and work, instantly useful.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Here's how to cut your emails to three lines and get more replies."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Long emails feel polite. Short ones get replies. Here's the three-line rewrite."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If people keep ignoring your emails, they're probably too long. Here's the fix."
+        }
+      ]
     },
     {
       "id": "d39",
@@ -982,7 +1515,21 @@
         "Time each workflow as you film it"
       ],
       "why": "A test you can honestly run, and a callback to d12.",
-      "prep": "Time each workflow as you film it through the month."
+      "prep": "Time each workflow as you film it through the month.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "Which AI workflows from this month actually save you time? I timed all of them."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Fancy AI workflows feel productive. I timed them against simple ones to see which actually save you time."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you only copy one AI workflow from this month, make it the one that saved the most time. Here's the ranking."
+        }
+      ]
     },
     {
       "id": "d40",
@@ -1006,7 +1553,21 @@
       "research": [
         "Do it on a real task"
       ],
-      "why": "First step to delegating, which every growing buyer needs."
+      "why": "First step to delegating, which every growing buyer needs.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can turn any task into a checklist you can hand off. Just record yourself doing it once."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Writing instructions takes hours. Recording yourself takes minutes. AI turns that into a checklist."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If you can't hand work off because it's all in your head, try this."
+        }
+      ]
     },
     {
       "id": "d41",
@@ -1029,7 +1590,21 @@
       "research": [
         "Use your own goals"
       ],
-      "why": "New Year's Eve timing, everyday."
+      "why": "New Year's Eve timing, everyday.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "You can keep your 2027 goals on track with a two-minute daily check-in. Here's how."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most goals fail because nobody checks in on them. This two-minute AI check-in does it every day."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If your goals fade by February, ask AI this one question every evening."
+        }
+      ]
     },
     {
       "id": "d42",
@@ -1052,7 +1627,21 @@
       "research": [
         "Pull together the month's studies"
       ],
-      "why": "Closes the year on your philosophy, with a habit attached."
+      "why": "Closes the year on your philosophy, with a habit attached.",
+      "hooks": [
+        {
+          "angle": "Clear promise",
+          "text": "If you keep one AI habit in 2027, make it this."
+        },
+        {
+          "angle": "Contrast",
+          "text": "Most people open AI first and think later. Flip the order in 2027."
+        },
+        {
+          "angle": "Pain point",
+          "text": "If AI made you busier this year, take this one habit into 2027."
+        }
+      ]
     }
   ]
 }

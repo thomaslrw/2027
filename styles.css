@@ -580,3 +580,9 @@ section.block.flash { animation: flash 1.6s ease; }
 .sync .pill { border: 0; padding: 6px 8px; background: none; }
 #sync-btn { box-shadow: none; background: none; border: 0; padding: 6px 10px; color: var(--ink); font-weight: 500; }
 #sync-btn:hover { color: var(--orange-2); }
+
+.hookopts { display: grid; gap: 6px; margin: 6px 0 4px; }
+.hookopts .say { display: block; font-size: 10px; color: var(--orange-2); font-weight: 500; }
+.hookopt { text-align: left; font: inherit; font-size: 15px; line-height: 1.4; color: var(--ink); background: transparent; border: 1px solid rgba(127, 127, 127, 0.25); border-radius: 12px; padding: 8px 10px; cursor: pointer; }
+.hookopt .mono { display: block; font-size: 10px; opacity: 0.6; margin-bottom: 2px; }
+.hookopt.sel { border-color: rgba(242, 106, 27, 0.7); box-shadow: 0 0 16px -6px rgba(242, 106, 27, 0.6); }

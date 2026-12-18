@@ -139,6 +139,18 @@ function upcomingPosts() {
   const shown = new Set(todaysPosts().map((p) => p.id));
   return postList().filter((p) => !postDone(p.id) && !shown.has(p.id));
 }
+const hookPick = (id) => items["hook-" + id];
+const chosenHook = (p) => { const h = hookPick(p.id); return p.hooks?.[h?.i]?.text || p.hook; };
+function hookBlock(p, full) {
+  const pick = hookPick(p.id);
+  if (!p.hooks?.length || (!full && pick)) return `<p class="hookline"><span class="mono say">Say</span>"${esc(chosenHook(p))}"</p>`;
+  return `<div class="hookopts"><span class="mono say">${pick ? "Say" : "Pick a hook"}</span>${p.hooks.map((h, i) => `<button class="hookopt ${pick?.i === i ? "sel" : ""}" data-hook="${esc(p.id)}" data-hi="${i}"><span class="mono">${esc(h.angle)}</span>"${esc(h.text)}"</button>`).join("")}</div>`;
+}
+async function pickHook(id, i) {
+  if (hookPick(id)?.i === i) await dropItem("hook-" + id);
+  else await putItem({ id: "hook-" + id, kind: "hook", post: id, i, created: new Date().toISOString() });
+  render();
+}
 const PILLAR_TAG = { "Breakdowns": "pb", "Tested": "pt", "Explained": "pe", "Slop vs real": "ps" };
 function postCard(p, n, full) {
   const done = !!postDone(p.id);
@@ -146,7 +158,7 @@ function postCard(p, n, full) {
   return `<article class="glass card postc ${done ? "done" : ""}">
     <div class="postc-top"><span class="num-s">${String(n).padStart(2, "0")}</span>${p.slot ? `<span class="ptag pslot">${esc(p.slot)}</span>` : ""}<span class="ptag ${PILLAR_TAG[p.pillar] || ""}">${esc(p.pillar)}</span><span class="fmt">${esc(p.format)}</span></div>
     <h3>${esc(p.title)}</h3>
-    <p class="hookline"><span class="mono say">Say</span>"${esc(p.hook)}"</p>
+    ${hookBlock(p, full)}
     ${full ? `<dl class="beats">
       ${beat("Stakes", p.stakes)}
       ${p.steps?.length ? `<dt>Steps</dt><dd><ol>${p.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></dd>` : ""}
@@ -202,6 +214,7 @@ async function togglePost(id) {
 }
 function bindPosts() {
   $$("[data-pdone]").forEach((b) => b.addEventListener("click", () => togglePost(b.dataset.pdone)));
+  $$("[data-hook]").forEach((b) => b.addEventListener("click", () => pickHook(b.dataset.hook, Number(b.dataset.hi))));
   $$("[data-popen]").forEach((b) => b.addEventListener("click", () => { state.openPost = state.openPost === b.dataset.popen ? null : b.dataset.popen; render(); }));
 }
 function bindIdeaCapture() {
@@ -792,7 +805,7 @@ const bedH = (n) => { const h = clockH(n.start); return h == null ? null : (h < 
 const words = (t) => new Set(String(t || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3));
 function matchPlan(caption) {
   const cw = words(caption); let best = null, bestN = 1;
-  postList().forEach((p) => { const pw = words(p.title + " " + p.hook); let n = 0; pw.forEach((w) => { if (cw.has(w)) n++; }); if (n > bestN) { bestN = n; best = p; } });
+  postList().forEach((p) => { const pw = words(p.title + " " + chosenHook(p)); let n = 0; pw.forEach((w) => { if (cw.has(w)) n++; }); if (n > bestN) { bestN = n; best = p; } });
   return best;
 }
 function perfBy(field) {
