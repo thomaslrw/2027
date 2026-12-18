@@ -604,3 +604,13 @@ section.block.flash { animation: flash 1.6s ease; }
 .hookopt { text-align: left; font: inherit; font-size: 15px; line-height: 1.4; color: var(--ink); background: transparent; border: 1px solid rgba(127, 127, 127, 0.25); border-radius: 12px; padding: 8px 10px; cursor: pointer; }
 .hookopt .mono { display: block; font-size: 10px; opacity: 0.6; margin-bottom: 2px; }
 .hookopt.sel { border-color: rgba(242, 106, 27, 0.7); box-shadow: 0 0 16px -6px rgba(242, 106, 27, 0.6); }
+
+/* nav: fit every tab, News included, on laptop widths */
+@media (max-width: 1560px) {
+  .tabs > a, .more-btn { padding: 8px 10px; font-size: 13px; }
+  .sync .pill { display: none; }
+}
+@media (max-width: 1180px) and (min-width: 901px) {
+  .tabs > a, .more-btn { padding: 7px 7px; font-size: 12.5px; }
+  .brandmark b { display: none; }
+}

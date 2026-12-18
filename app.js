@@ -1321,7 +1321,7 @@ let searchIndex = [];
 function buildSearch() {
   const label = (v) => { const a = document.querySelector(`[data-view="${v}"]`); return (a?.querySelector("span")?.textContent || a?.textContent || v).trim(); };
   const tmp = document.createElement("div"); const out = [];
-  VIEWS.filter((v) => v !== "news").forEach((v) => {
+  VIEWS.forEach((v) => {
     let html = ""; try { html = RENDER[v](); } catch { return; }
     tmp.innerHTML = html.replace(/></g, "> <");
     const [hk, ht, hs] = HERO[v] || [];
