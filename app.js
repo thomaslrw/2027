@@ -1061,7 +1061,7 @@ function renderData() {
     </div>` +
     block("Output", "Posts per day, last 30 days", `<div class="glass card">${(() => { const vals = last30.map((k) => postsDoneOn(k).length); return `<div class="cols">${vals.map((v, i) => `<i style="height:${v / 3 * 100}%" title="${last30[i]}: ${v}"></i>`).join("")}<b class="target" style="bottom:100%"></b></div><div class="cols-x mono"><span>${day(last30[0] + "T12:00:00")}</span><span>Today</span></div>`; })()}</div>`, "Target: 3 a day.") +
     perfBlock() + dayBlock() + sleepBlock() +
-    block("Audience", "Followers over time", `<div class="grid g3">${data.life.goals.platforms.map((p) => { const s = followerSeries(p.id); const last = s[s.length - 1]?.v || 0; return `<div class="glass card"><span class="tag">${esc(p.name)}</span><div class="v-big">${fmt(last)}<small> / ${fmt(p.target)}</small></div>${lineChart(s)}</div>`; }).join("")}</div>`, "Filled every Monday from vidIQ once your accounts are connected. You can still log counts on Goals.");
+    block("Audience", "Followers over time", `<div class="grid g3">${data.life.goals.platforms.map((p) => { const s = followerSeries(p.id); const last = s[s.length - 1]?.v || 0; return `<div class="glass card"><span class="tag">${esc(p.name)}</span><div class="v-big">${fmt(last)}<small> / ${fmt(p.target)}</small></div>${lineChart(s)}</div>`; }).join("")}</div>`, "Filled every Monday from ScrapeCreators. You can still log counts on Goals.");
 }
 function sourcesBlock() {
   const P = data.performance || {}, S = data.sleep || {}, A = data.analytics || {};

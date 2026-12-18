@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-18T11:14:46Z",
   "source": "ScrapeCreators",
-  "note": "Public profile data. Instagram likes are not shown publicly, so they read 0.",
+  "note": "Public profile data. Instagram likes and YouTube Shorts comments and shares are not public, so they read 0.",
   "accounts": [
     {
       "platform": "tiktok",
@@ -18,6 +18,14 @@
       "following": 64,
       "likes": 0,
       "posts": 0
+    },
+    {
+      "platform": "youtube",
+      "handle": "thomaslrw",
+      "followers": 21,
+      "following": 0,
+      "likes": 0,
+      "posts": 12
     }
   ],
   "followerHistory": [
@@ -30,9 +38,146 @@
       "date": "2026-12-18",
       "platform": "instagram",
       "followers": 1
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "youtube",
+      "followers": 21
     }
   ],
   "posts": [
+    {
+      "platform": "youtube",
+      "id": "5u7Ef_370wg",
+      "url": "https://www.youtube.com/shorts/5u7Ef_370wg",
+      "caption": "New apps doubled. Downloads grew 2%. Here's the fix",
+      "published": "2026-11-13T18:32:03Z",
+      "views": 68,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "4AyhHPWhSsc",
+      "url": "https://www.youtube.com/shorts/4AyhHPWhSsc",
+      "caption": "Your first users are in someone else's 1 star reviews",
+      "published": "2026-11-13T12:31:57Z",
+      "views": 10,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "Br6OWsuJ2BQ",
+      "url": "https://www.youtube.com/shorts/Br6OWsuJ2BQ",
+      "caption": "App founders: stop opening your videos with features",
+      "published": "2026-11-12T18:33:44Z",
+      "views": 5,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "2Zk-rJb8tEU",
+      "url": "https://www.youtube.com/shorts/2Zk-rJb8tEU",
+      "caption": "Built an app nobody's seen? Paste your link, get videos like this",
+      "published": "2026-11-12T12:31:48Z",
+      "views": 5,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "ZYipPPPvtGI",
+      "url": "https://www.youtube.com/shorts/ZYipPPPvtGI",
+      "caption": "App founders: your short videos are costing you reach",
+      "published": "2026-11-11T18:33:52Z",
+      "views": 14,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "NslzDyG2zWQ",
+      "url": "https://www.youtube.com/shorts/NslzDyG2zWQ",
+      "caption": "App founders: paste your link, get videos like this",
+      "published": "2026-11-11T12:31:54Z",
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "ZbQSF6U_ErM",
+      "url": "https://www.youtube.com/shorts/ZbQSF6U_ErM",
+      "caption": "App founders: your videos lose people at 4 exact moments",
+      "published": "2026-11-10T18:31:44Z",
+      "views": 6,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "0B3KB_ymft8",
+      "url": "https://www.youtube.com/shorts/0B3KB_ymft8",
+      "caption": "Vibe coders: your app, turned into videos every day",
+      "published": "2026-11-10T13:11:21Z",
+      "views": 11,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "l2kumlPx5js",
+      "url": "https://www.youtube.com/shorts/l2kumlPx5js",
+      "caption": "One video, 4 hours, 200 views: the solo founder trap",
+      "published": "2026-11-09T18:33:32Z",
+      "views": 10,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "nNM-aUhezKw",
+      "url": "https://www.youtube.com/shorts/nNM-aUhezKw",
+      "caption": "3 myths keeping your app's videos at 200 views",
+      "published": "2026-11-09T12:31:46Z",
+      "views": 13,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "y3r-UefXZmE",
+      "url": "https://www.youtube.com/shorts/y3r-UefXZmE",
+      "caption": "The solo founder launch week nobody talks about",
+      "published": "2026-11-08T18:31:45Z",
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "platform": "youtube",
+      "id": "dcZSaPfFCr0",
+      "url": "https://www.youtube.com/shorts/dcZSaPfFCr0",
+      "caption": "Why your app's videos die in 3 seconds (and the fix)",
+      "published": "2026-11-08T12:31:46Z",
+      "views": 15,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0
+    },
     {
       "platform": "tiktok",
       "id": "7702850195242896662",
