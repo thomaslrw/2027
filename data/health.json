@@ -1,17 +1,7 @@
 {
-  "updated": "2026-12-18T15:45:18.739Z",
+  "updated": "2026-12-19T10:51:23.510Z",
   "source": "Garmin",
   "days": [
-    {
-      "date": "2026-06-21",
-      "steps": 12154,
-      "restingHr": 66,
-      "stress": 45,
-      "bodyBatteryHigh": 11,
-      "bodyBatteryLow": 5,
-      "bodyBatteryCharged": 0,
-      "intensityMinutes": 12
-    },
     {
       "date": "2026-06-22",
       "steps": 12242,
